@@ -1,0 +1,33 @@
+/* 番号の札とつまみは画像の外へ出ることがあるので、そのぶんの余白を取る */
+[data-tool='image-redact'] .redact-area { padding: 24px 14px 14px; background: var(--sunken); border-radius: var(--radius); }
+[data-tool='image-redact'] .redact-stage {
+  position: relative; margin-inline: auto; width: min(100%, calc(62vh * var(--ratio))); aspect-ratio: var(--ratio);
+  min-width: 24px; min-height: 24px; touch-action: none; user-select: none; cursor: crosshair;
+}
+/* とても縦に長い画像は、縮めると見えなくなるので、枠の中でスクロールして見る。横の余白は指でスクロールするために空ける */
+[data-tool='image-redact'] .redact-area.is-tall { max-height: 72vh; overflow: auto; }
+[data-tool='image-redact'] .is-tall .redact-stage { width: min(100% - 48px, 360px, 8000px * var(--ratio)); max-height: 8000px; }
+[data-tool='image-redact'] .redact-stage canvas { display: block; width: 100%; height: 100%; }
+[data-tool='image-redact'] .redact-layer { position: absolute; inset: 0; }
+/* 写真が明るくても暗くても見えるよう、白い線を黒い線ではさむ */
+[data-tool='image-redact'] .redact-box { position: absolute; outline: 1px solid #fff; box-shadow: 0 0 0 2px #000; cursor: move; }
+[data-tool='image-redact'] .redact-box:focus { z-index: 1; outline: 3px solid var(--focus); outline-offset: 0; box-shadow: 0 0 0 4px #fff; }
+[data-tool='image-redact'] .redact-no {
+  position: absolute; left: -2px; bottom: 100%; min-width: 20px; padding: 0 5px; text-align: center;
+  background: #000; color: #fff; border: 1px solid #fff; border-radius: 3px 3px 0 0; font-size: 12px; line-height: 18px; font-variant-numeric: tabular-nums;
+}
+[data-tool='image-redact'] .redact-box:focus .redact-no { left: 12px; } /* 左上のつまみと重ならないようにずらす */
+/* つまみは囲みの外側に出し、小さい囲みでも真ん中をつかんで動かせるようにする */
+[data-tool='image-redact'] .redact-handle { position: absolute; width: 28px; height: 28px; display: none; place-items: center; }
+[data-tool='image-redact'] .redact-box:focus .redact-handle { display: grid; }
+[data-tool='image-redact'] .redact-handle::before { content: ''; width: 14px; height: 14px; background: #fff; border: 2px solid #000; border-radius: 3px; }
+[data-tool='image-redact'] .redact-handle.is-left { left: -20px; }
+[data-tool='image-redact'] .redact-handle.is-right { right: -20px; }
+[data-tool='image-redact'] .redact-handle.is-top { top: -20px; }
+[data-tool='image-redact'] .redact-handle.is-bottom { bottom: -20px; }
+[data-tool='image-redact'] .redact-handle:is(.is-left.is-top, .is-right.is-bottom) { cursor: nwse-resize; }
+[data-tool='image-redact'] .redact-handle:is(.is-right.is-top, .is-left.is-bottom) { cursor: nesw-resize; }
+[data-tool='image-redact'] .file-list li { gap: 10px; }
+[data-tool='image-redact'] .file-list .file-detail { flex: 1; min-width: 0; white-space: normal; }
+[data-tool='image-redact'] .file-list :is(select, .file-actions) { flex: none; }
+[data-tool='image-redact'] .redact-row-no { min-width: 1.2em; font-weight: 700; font-variant-numeric: tabular-nums; }

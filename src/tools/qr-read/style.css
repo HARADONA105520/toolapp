@@ -1,0 +1,13 @@
+[data-tool='qr-read'] .result:empty { display: none; }
+[data-tool='qr-read'] pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; font-size: 16px; }
+[data-tool='qr-read'] .camera { display: grid; gap: 8px; justify-items: center; }
+[data-tool='qr-read'] video { width: min(100%, 560px); max-height: 60vh; background: #000; border-radius: var(--radius); }
+[data-tool='qr-read'] .link { display: grid; gap: 12px; padding-top: 14px; border-top: 1px solid var(--line); min-width: 0; }
+[data-tool='qr-read'] .link > .btn { justify-self: start; }
+[data-tool='qr-read'] .host { font-size: 24px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+[data-tool='qr-read'] .href { font-family: var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+[data-tool='qr-read'] .href mark { background: none; color: var(--text); font-weight: 700; text-decoration: underline 2px; text-underline-offset: 4px; }
+[data-tool='qr-read'] .notes { display: grid; gap: 4px; padding: 10px 14px 10px 32px; list-style: disc; border-radius: var(--radius); background: var(--bad-soft); color: var(--bad); }
+[data-tool='qr-read'] .ask { display: grid; gap: 10px; padding: 12px 14px; border-radius: var(--radius); background: var(--sunken); border: 1px solid var(--line-strong); }
+[data-tool='qr-read'] .ask p { overflow-wrap: anywhere; }
+[data-tool='qr-read'] a.btn { text-decoration: none; }

@@ -1,0 +1,9 @@
+/* 道具ごとの見た目は、必ず [data-tool='<id>'] の中に閉じ込める */
+[data-tool='text-diff'] .diff { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; font-family: var(--mono); }
+[data-tool='text-diff'] .diff li { display: grid; grid-template-columns: 3.5em 3.5em 1.5em minmax(0, 1fr); padding: 1px 10px 1px 0; }
+[data-tool='text-diff'] .diff .no { color: var(--muted); text-align: right; padding-right: 10px; user-select: none; }
+[data-tool='text-diff'] .diff .text { white-space: pre-wrap; overflow-wrap: anywhere; }
+[data-tool='text-diff'] .diff .removed { background: var(--bad-soft); }
+[data-tool='text-diff'] .diff .added { background: var(--good-soft); }
+[data-tool='text-diff'] .diff del { color: var(--bad); font-weight: 700; }
+[data-tool='text-diff'] .diff ins { color: var(--good); font-weight: 700; text-underline-offset: 3px; }

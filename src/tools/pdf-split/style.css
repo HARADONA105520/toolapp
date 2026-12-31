@@ -1,0 +1,11 @@
+[data-tool='pdf-split'] .source-name { font-weight: 700; overflow-wrap: anywhere; margin-bottom: 8px; }
+/* 名前の違いは末尾の番号に出るので、省略せずに折り返す */
+[data-tool='pdf-split'] .planned { max-height: 320px; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+[data-tool='pdf-split'] .planned li { display: flex; justify-content: space-between; gap: 16px; padding: 6px 14px; border-bottom: 1px solid var(--line); }
+[data-tool='pdf-split'] .planned li:last-child { border-bottom: 0; }
+[data-tool='pdf-split'] .planned-name { min-width: 0; overflow-wrap: anywhere; }
+[data-tool='pdf-split'] .panel[inert] { opacity: .6; }
+@media (max-width: 480px) {
+  [data-tool='pdf-split'] .segmented-items { display: grid; grid-template-columns: 1fr 1fr; }
+  [data-tool='pdf-split'] .segmented span { padding-inline: 6px; text-align: center; }
+}

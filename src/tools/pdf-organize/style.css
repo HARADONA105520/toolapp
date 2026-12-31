@@ -1,0 +1,43 @@
+[data-tool='pdf-organize'] .pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+[data-tool='pdf-organize'] .page { position: relative; display: grid; gap: 4px; padding: 8px; border: 2px solid var(--line); border-radius: var(--radius); background: var(--sunken); cursor: grab; user-select: none; scroll-margin: 140px 0 20px; }
+[data-tool='pdf-organize'] .page:hover { border-color: var(--line-strong); }
+[data-tool='pdf-organize'] .page[aria-selected='true'] { border-color: var(--focus); background: color-mix(in srgb, var(--focus) 16%, var(--surface)); }
+[data-tool='pdf-organize'] .page.is-dragging { opacity: .4; }
+/* 正方形の枠に収めておくと、縦横どちらに回してもはみ出さない */
+[data-tool='pdf-organize'] .frame, [data-tool='pdf-organize'] .thumb { display: grid; place-items: center; width: 100%; aspect-ratio: 1; min-width: 0; min-height: 0; }
+[data-tool='pdf-organize'] .thumb { grid-template: minmax(0, 1fr) / minmax(0, 1fr); font-size: 13px; color: var(--muted); text-align: center; }
+[data-tool='pdf-organize'] .thumb canvas { max-width: 100%; max-height: 100%; box-shadow: 0 0 0 1px var(--line-strong); }
+[data-tool='pdf-organize'] .caption { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+[data-tool='pdf-organize'] .no { font-weight: 700; }
+[data-tool='pdf-organize'] .note { font-size: 13px; color: var(--muted); }
+[data-tool='pdf-organize'] .tick { display: none; position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; place-items: center; border-radius: 50%; background: var(--focus); color: var(--surface); font-weight: 700; line-height: 1; }
+[data-tool='pdf-organize'] [aria-selected='true'] .tick { display: grid; }
+/* 落とす場所を示す縦の線 */
+[data-tool='pdf-organize'] .drop-before::before, [data-tool='pdf-organize'] .drop-after::before { content: ''; position: absolute; top: 0; bottom: 0; width: 4px; border-radius: 2px; background: var(--focus); }
+[data-tool='pdf-organize'] .drop-before::before { left: -11px; }
+[data-tool='pdf-organize'] .drop-after::before { right: -11px; }
+
+/* 下までたどっても操作できるよう、ボタンを上に残す */
+[data-tool='pdf-organize'] .tools { position: sticky; top: 0; z-index: 5; display: grid; gap: 6px; margin: 0 -18px; padding: 10px 18px; background: var(--surface); border-block: 1px solid var(--line); }
+[data-tool='pdf-organize'] .tool-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+[data-tool='pdf-organize'] .tool-top .btn { flex: none; }
+[data-tool='pdf-organize'] .tool-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+[data-tool='pdf-organize'] .tool-buttons .btn { padding-inline: 12px; }
+[data-tool='pdf-organize'] .send { display: inline-flex; gap: 4px; }
+[data-tool='pdf-organize'] .send input { width: 5em; }
+[data-tool='pdf-organize'] .picked { font-size: 14px; word-break: auto-phrase; font-variant-numeric: tabular-nums; }
+@media (max-width: 860px) {
+  [data-tool='pdf-organize'] .tools { top: 57px; }
+  [data-tool='pdf-organize'] .page { scroll-margin-top: 250px; }
+}
+@media (max-width: 480px) {
+  [data-tool='pdf-organize'] .pages { grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 10px; }
+  [data-tool='pdf-organize'] .tool-buttons .btn { padding-inline: 8px; font-size: 14px; min-height: 36px; }
+  [data-tool='pdf-organize'] .send input { min-height: 36px; width: 4.2em; padding-inline: 8px; appearance: textfield; }
+  [data-tool='pdf-organize'] .send input::-webkit-inner-spin-button { display: none; }
+}
+/* 横向きの電話など、低い画面ではボタンで一覧が隠れてしまうので固定しない */
+@media (max-height: 560px) {
+  [data-tool='pdf-organize'] .tools { position: static; }
+  [data-tool='pdf-organize'] .page { scroll-margin-top: 70px; }
+}

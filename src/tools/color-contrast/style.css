@@ -1,0 +1,22 @@
+[data-tool='color-contrast'] .color-field { display: grid; grid-template-columns: minmax(0, 1fr) 56px; gap: 4px 10px; align-items: end; }
+[data-tool='color-contrast'] .color-error { grid-column: 1 / -1; color: var(--bad); font-size: 14px; }
+[data-tool='color-contrast'] .color-error:empty { display: none; }
+[data-tool='color-contrast'] [aria-invalid] { border-color: var(--bad); }
+[data-tool='color-contrast'] .ratio strong { font-size: 34px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+[data-tool='color-contrast'] .preview { display: grid; gap: 8px; justify-items: start; padding: 18px; border: 1px solid var(--line-strong); border-radius: var(--radius); }
+[data-tool='color-contrast'] .preview .large { font-size: 24px; line-height: 1.5; }
+[data-tool='color-contrast'] .preview .shape { padding: 4px 14px; border: 2px solid currentColor; border-radius: var(--radius); }
+[data-tool='color-contrast'] tbody th, [data-tool='color-contrast'] td { white-space: normal; vertical-align: top; }
+[data-tool='color-contrast'] th span, [data-tool='color-contrast'] td span { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+[data-tool='color-contrast'] .pass strong { color: var(--good); }
+[data-tool='color-contrast'] .fail strong { color: var(--bad); }
+[data-tool='color-contrast'] td strong { white-space: nowrap; }
+[data-tool='color-contrast'] .none { color: var(--muted); }
+[data-tool='color-contrast'] .suggestions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 18px; }
+[data-tool='color-contrast'] .suggestion { display: grid; gap: 6px; align-content: start; }
+[data-tool='color-contrast'] .suggestion h3 { font-size: 15px; }
+[data-tool='color-contrast'] .chip { padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius); }
+@media (max-width: 560px) {
+  [data-tool='color-contrast'] th, [data-tool='color-contrast'] td { padding: 6px 8px; white-space: normal; }
+  [data-tool='color-contrast'] thead th:first-child { width: 40%; }
+}

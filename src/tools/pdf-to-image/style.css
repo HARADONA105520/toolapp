@@ -1,0 +1,7 @@
+[data-tool='pdf-to-image'] .plain { border: 0; min-width: 0; display: grid; gap: 10px; }
+[data-tool='pdf-to-image'] .plain:disabled { opacity: .55; }
+[data-tool='pdf-to-image'] .plain .row { align-items: flex-start; }
+[data-tool='pdf-to-image'] .about { overflow-wrap: anywhere; }
+[data-tool='pdf-to-image'] .working { display: flex; align-items: center; gap: 12px; }
+[data-tool='pdf-to-image'] .working .progress { flex: 1; min-width: 0; }
+[data-tool='pdf-to-image'] .working:not(:has(> :not([hidden]))) { display: none; }

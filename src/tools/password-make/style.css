@@ -1,0 +1,14 @@
+[data-tool='password-make'] .settings { display: grid; gap: 14px; }
+[data-tool='password-make'] .number { grid-template-columns: 8em minmax(0, 22em); align-items: center; column-gap: 16px; }
+[data-tool='password-make'] .number > label, [data-tool='password-make'] .number > .hint { grid-column: 1 / -1; }
+[data-tool='password-make'] .checks { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+[data-tool='password-make'] .passwords { border: 1px solid var(--line); border-radius: var(--radius); }
+[data-tool='password-make'] .passwords:empty { display: none; }
+[data-tool='password-make'] .passwords li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+[data-tool='password-make'] .passwords li:last-child { border-bottom: 0; }
+[data-tool='password-make'] .passwords li > div { display: grid; min-width: 0; }
+[data-tool='password-make'] .passwords code { font: 20px/1.5 var(--mono); overflow-wrap: anywhere; user-select: all; }
+[data-tool='password-make'] .strength:empty { display: none; }
+[data-tool='password-make'] .strength strong { padding: 2px 10px; border-radius: 4px; margin-right: 4px; background: var(--sunken); }
+[data-tool='password-make'] .strength .weak { background: var(--bad-soft); color: var(--bad); }
+[data-tool='password-make'] .strength .strong { background: var(--good-soft); color: var(--good); }

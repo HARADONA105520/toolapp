@@ -1,0 +1,12 @@
+[data-tool='text-count'] tbody th { font-weight: 400; }
+[data-tool='text-count'] tbody td { font-weight: 700; }
+[data-tool='text-count'] tbody tr:last-child > * { border-bottom: 0; }
+[data-tool='text-count'] .share { display: inline-flex; align-items: center; gap: 10px; }
+[data-tool='text-count'] .bar { width: clamp(40px, 9vw, 110px); height: 8px; background: var(--sunken); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+[data-tool='text-count'] .bar > span { display: block; height: 100%; background: var(--line-strong); }
+[data-tool='text-count'] .percent { min-width: 3.6em; }
+[data-tool='text-count'] .stats { grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); }
+[data-tool='text-count'] .notes { list-style: disc; padding-left: 1.4em; }
+@media (max-width: 600px) {
+  [data-tool='text-count'] :is(th, td) { padding-inline: 8px; font-size: 14px; }
+}

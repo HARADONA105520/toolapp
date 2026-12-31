@@ -1,0 +1,11 @@
+[data-tool='date-calc'] .mode,
+[data-tool='date-calc'] .result { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+/* 狭い画面で折り返したとき、行の右側が空かないように広げる */
+[data-tool='date-calc'] input[type=number] { width: 6.5em; }
+[data-tool='date-calc'] input[type=date] { width: 11.5em; max-width: 100%; }
+[data-tool='date-calc'] .rules { border: 0; min-width: 0; }
+[data-tool='date-calc'] .rules legend { font-size: 14px; font-weight: 700; padding: 0; }
+[data-tool='date-calc'] .rules .row { gap: 2px 18px; }
+[data-tool='date-calc'] .answer-label { color: var(--muted); font-size: 14px; }
+[data-tool='date-calc'] .answer-value { font-size: 28px; font-weight: 700; line-height: 1.45; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+[data-tool='date-calc'] .holiday-table { max-height: none; max-width: 560px; }

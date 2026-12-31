@@ -1,0 +1,18 @@
+[data-tool='text-convert'] .side { display: grid; gap: 4px; min-width: 0; }
+[data-tool='text-convert'] textarea[readonly] { background: var(--sunken); }
+[data-tool='text-convert'] .steps { counter-reset: step; }
+[data-tool='text-convert'] .steps li { display: grid; grid-template-columns: 11em minmax(0, 1fr); gap: 4px 16px; padding: 14px 0; border-top: 1px solid var(--line); counter-increment: step; }
+[data-tool='text-convert'] .steps h3 { font-size: 15px; }
+[data-tool='text-convert'] .steps h3::before { content: counter(step) '. '; }
+[data-tool='text-convert'] .controls { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px 16px; align-items: end; }
+/* 選択肢の短い「全角と半角」だけは、4つを1列に並べる */
+[data-tool='text-convert'] .steps li:nth-child(2) .controls { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+[data-tool='text-convert'] .controls select { width: 100%; }
+[data-tool='text-convert'] .controls .check { min-height: 40px; }
+[data-tool='text-convert'] .steps .hint { grid-column: 2; }
+@media (max-width: 600px) {
+  [data-tool='text-convert'] .steps li { grid-template-columns: minmax(0, 1fr); }
+  [data-tool='text-convert'] .steps .hint { grid-column: 1; }
+  [data-tool='text-convert'] .controls { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  [data-tool='text-convert'] .steps li:nth-child(2) .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

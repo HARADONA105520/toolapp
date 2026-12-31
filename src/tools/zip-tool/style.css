@@ -1,0 +1,11 @@
+[data-tool='zip-tool'] .mode { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+[data-tool='zip-tool'] .messages:empty { display: none; }
+[data-tool='zip-tool'] .message p { overflow-wrap: anywhere; }
+[data-tool='zip-tool'] .zip-name { font-weight: 700; overflow-wrap: anywhere; }
+[data-tool='zip-tool'] .entries { max-height: 520px; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+[data-tool='zip-tool'] .entries li { display: flex; align-items: center; gap: 12px; padding: 7px 10px 7px 14px; border-bottom: 1px solid var(--line); }
+[data-tool='zip-tool'] .entries li:last-child { border-bottom: 0; }
+[data-tool='zip-tool'] .entry { flex: 1; min-width: 0; display: grid; line-height: 1.5; }
+[data-tool='zip-tool'] .about { display: flex; flex-wrap: wrap; gap: 0 14px; font-variant-numeric: tabular-nums; }
+[data-tool='zip-tool'] .about span { white-space: nowrap; }
+[data-tool='zip-tool'] .path { overflow-wrap: anywhere; }

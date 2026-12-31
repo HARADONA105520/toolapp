@@ -1,0 +1,35 @@
+import { expect, test } from '../../../tests/fixtures'
+
+test('比と合否を出し、届かないときは近い色を当てはめられる', async ({ page }) => {
+  await page.goto('/#/color-contrast')
+  await page.getByLabel('文字色', { exact: true }).fill('#777')
+  await page.getByLabel('背景色', { exact: true }).fill('#ffffff')
+  await expect(page.getByRole('status').filter({ hasText: 'コントラスト比' })).toContainText('4.47')
+  const cells = (name: string) => page.getByRole('row').filter({ hasText: name }).getByRole('cell')
+  await expect(cells('ふつうの文字').nth(0)).toContainText('不合格')
+  await expect(cells('24px 以上').nth(0)).toContainText('合格')
+  await expect(cells('24px 以上').nth(1)).toContainText('不合格')
+  await page.getByRole('button', { name: '文字色を #767676 にする' }).click()
+  await expect(page.getByLabel('文字色', { exact: true })).toHaveValue('#767676')
+  await expect(page.getByText('いまの色で 4.5 に届いています')).toBeVisible()
+  await page.getByRole('radio', { name: 'AAA（7）' }).check()
+  await expect(page.getByRole('heading', { name: '文字色を変えるなら' })).toBeVisible()
+  await expect(page.getByText('背景色の明るさを変えるだけでは')).toBeVisible() // 白い背景はこれ以上明るくできない
+  await page.getByLabel('背景色', { exact: true }).fill('#808080')
+  await expect(page.getByText('片方の明るさを変えるだけでは 7 に届きません')).toBeVisible()
+})
+
+test('読めない色は理由を出し、結果を隠す。入れ替えても比は同じ', async ({ page }) => {
+  await page.goto('/#/color-contrast')
+  const text = page.getByLabel('文字色', { exact: true })
+  await text.fill('あか')
+  await expect(page.getByText('色として読めません')).toBeVisible()
+  await expect(page.getByRole('heading', { name: '結果' })).toBeHidden()
+  await text.fill('rgb(0, 0, 0)')
+  await expect(page.getByText('21.00')).toBeVisible()
+  await page.getByRole('button', { name: '入れ替える' }).click()
+  await expect(page.getByLabel('背景色', { exact: true })).toHaveValue('rgb(0, 0, 0)')
+  await expect(page.getByText('21.00')).toBeVisible()
+  await page.getByLabel('文字色を見本から選ぶ').fill('#112233')
+  await expect(text).toHaveValue('#112233')
+})

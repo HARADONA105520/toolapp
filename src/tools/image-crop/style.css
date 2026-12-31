@@ -1,0 +1,32 @@
+/* 枠のつまみは画像の外へ半分出るので、そのぶんの余白を取る */
+[data-tool='image-crop'] .crop-area { padding: 14px; background: var(--sunken); border-radius: var(--radius); }
+[data-tool='image-crop'] .crop-stage {
+  position: relative; margin-inline: auto; width: min(100%, calc(62vh * var(--ratio))); aspect-ratio: var(--ratio);
+  min-width: 24px; min-height: 24px; touch-action: none; user-select: none; cursor: crosshair;
+}
+/* とても縦に長い画像は、縮めると見えなくなるので、枠の中でスクロールして見る。横の余白は指でスクロールするために空ける */
+[data-tool='image-crop'] .crop-area.is-tall { max-height: 72vh; overflow: auto; }
+[data-tool='image-crop'] .is-tall .crop-stage { width: min(100% - 48px, 360px, 8000px * var(--ratio)); max-height: 8000px; }
+[data-tool='image-crop'] .crop-stage canvas { display: block; width: 100%; height: 100%; }
+[data-tool='image-crop'] .crop-stage.is-tiny canvas { image-rendering: pixelated; }
+[data-tool='image-crop'] .crop-shade { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+[data-tool='image-crop'] .crop-hole { position: absolute; box-shadow: 0 0 0 9999px rgb(0 0 0 / .55); }
+/* 写真が明るくても暗くても見えるよう、白い線を黒い線ではさむ */
+[data-tool='image-crop'] .crop-box { position: absolute; border: 2px solid #fff; box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000; cursor: move; }
+[data-tool='image-crop'] .crop-box:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+[data-tool='image-crop'] .crop-handle { position: absolute; width: 36px; height: 36px; margin: -18px; display: grid; place-items: center; }
+[data-tool='image-crop'] .crop-handle::before { content: ''; width: 14px; height: 14px; background: #fff; border: 2px solid #000; border-radius: 3px; }
+[data-tool='image-crop'] .is-locked :is(.crop-n, .crop-e, .crop-s, .crop-w) { display: none; }
+[data-tool='image-crop'] .crop-nw { left: 0; top: 0; cursor: nwse-resize; }
+[data-tool='image-crop'] .crop-n { left: 50%; top: 0; cursor: ns-resize; }
+[data-tool='image-crop'] .crop-ne { left: 100%; top: 0; cursor: nesw-resize; }
+[data-tool='image-crop'] .crop-e { left: 100%; top: 50%; cursor: ew-resize; }
+[data-tool='image-crop'] .crop-se { left: 100%; top: 100%; cursor: nwse-resize; z-index: 1; }
+[data-tool='image-crop'] .crop-s { left: 50%; top: 100%; cursor: ns-resize; }
+[data-tool='image-crop'] .crop-sw { left: 0; top: 100%; cursor: nesw-resize; }
+[data-tool='image-crop'] .crop-w { left: 0; top: 50%; cursor: ew-resize; }
+[data-tool='image-crop'] .crop-numbers { display: grid; grid-template-columns: repeat(4, minmax(0, 8.5em)); gap: 12px 16px; }
+[data-tool='image-crop'] .crop-numbers input { width: 100%; }
+@media (max-width: 560px) {
+  [data-tool='image-crop'] .crop-numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

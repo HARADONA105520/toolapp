@@ -1,0 +1,25 @@
+[data-tool='image-palette'] .stage { position: relative; justify-self: center; cursor: crosshair; touch-action: manipulation; user-select: none; overflow: hidden; }
+[data-tool='image-palette'] .stage canvas { display: block; width: 100%; height: auto; }
+[data-tool='image-palette'] .stage .is-pixel { image-rendering: pixelated; }
+[data-tool='image-palette'] .mark { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px #000, inset 0 0 0 1px #000; pointer-events: none; }
+[data-tool='image-palette'] .picked { display: flex; gap: 14px; align-items: center; }
+[data-tool='image-palette'] .loupe { width: 110px; height: 110px; border: 1px solid var(--line-strong); border-radius: var(--radius); flex: none; }
+[data-tool='image-palette'] .picked-side { display: grid; gap: 10px; min-width: 0; }
+[data-tool='image-palette'] .picked-text { display: grid; }
+[data-tool='image-palette'] .picked-text strong { font-size: 22px; line-height: 1.4; }
+[data-tool='image-palette'] .name { overflow-wrap: anywhere; }
+[data-tool='image-palette'] .band { display: flex; height: 36px; border: 1px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; }
+[data-tool='image-palette'] .band span { flex-basis: 0; min-width: 2px; }
+[data-tool='image-palette'] .swatches { display: grid; gap: 8px; }
+[data-tool='image-palette'] .swatches li { display: flex; align-items: center; gap: 12px; }
+[data-tool='image-palette'] .chip { flex: none; display: grid; place-items: center; width: 84px; min-height: 46px; border: 1px solid var(--line-strong); border-radius: var(--radius); font-size: 14px; font-variant-numeric: tabular-nums; }
+[data-tool='image-palette'] .codes { flex: 1; min-width: 0; display: grid; line-height: 1.5; }
+[data-tool='image-palette'] .codes span { font-size: 13px; color: var(--muted); }
+[data-tool='image-palette'] .actions { display: flex; gap: 6px; }
+[data-tool='image-palette'] .actions .btn { padding-inline: 10px; }
+@media (max-width: 560px) {
+  [data-tool='image-palette'] .swatches li { gap: 8px; }
+  [data-tool='image-palette'] .chip { width: 66px; font-size: 13px; }
+  [data-tool='image-palette'] .actions { flex-direction: column; gap: 4px; }
+  [data-tool='image-palette'] .actions .btn { min-height: 32px; padding-block: 2px; }
+}

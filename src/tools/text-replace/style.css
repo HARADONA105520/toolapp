@@ -1,0 +1,30 @@
+/* BIZ UDゴシックなどでは「\」が「¥」に見えて紛らわしいので、この1文字だけ欧文の書体で出す */
+@font-face { font-family: 'text-replace-backslash'; src: local('Consolas'), local('Cascadia Mono'), local('Menlo'), local('DejaVu Sans Mono'); unicode-range: U+5C; }
+[data-tool='text-replace'] { --mono: 'Cascadia Mono', Consolas, 'BIZ UDGothic', 'Noto Sans Mono CJK JP', monospace; font-family: 'text-replace-backslash', var(--font); }
+[data-tool='text-replace'] .rules { display: grid; gap: 10px; }
+[data-tool='text-replace'] .rules li { display: grid; grid-template-columns: 1.6em minmax(0, 1fr) auto; gap: 8px 12px; padding: 12px; background: var(--sunken); border: 1px solid var(--line); border-radius: var(--radius); }
+[data-tool='text-replace'] .row > .field { max-width: 100%; grid-template-columns: minmax(0, 1fr); }
+[data-tool='text-replace'] .number { font-weight: 700; color: var(--muted); padding-top: 28px; text-align: center; }
+[data-tool='text-replace'] .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+[data-tool='text-replace'] .moves { display: flex; padding-top: 26px; }
+[data-tool='text-replace'] .options { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; font-size: 14px; }
+[data-tool='text-replace'] .note { font-weight: 700; }
+[data-tool='text-replace'] .note.is-bad { color: var(--bad); }
+[data-tool='text-replace'] input[aria-invalid] { border-color: var(--bad); }
+[data-tool='text-replace'] .is-off .pair { opacity: .55; }
+[data-tool='text-replace'] .help summary { cursor: pointer; font-weight: 700; font-size: 14px; }
+[data-tool='text-replace'] .help ul { margin: 8px 0; display: grid; gap: 4px; }
+[data-tool='text-replace'] code { font-family: var(--mono); background: var(--sunken); border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; }
+[data-tool='text-replace'] .body { display: grid; gap: 12px; min-width: 0; }
+[data-tool='text-replace'] .output { max-height: 520px; overflow: auto; padding: 12px 14px; background: var(--sunken); border: 1px solid var(--line); border-radius: var(--radius); white-space: pre-wrap; overflow-wrap: anywhere; }
+[data-tool='text-replace'] del { background: var(--bad-soft); color: var(--bad); border-radius: 2px; }
+[data-tool='text-replace'] ins { background: var(--good-soft); color: var(--good); font-weight: 700; text-underline-offset: 3px; border-radius: 2px; }
+[data-tool='text-replace'] mark { background: transparent; color: inherit; outline: 1px dashed var(--line-strong); }
+@media (max-width: 600px) {
+  [data-tool='text-replace'] .rules li { grid-template-columns: minmax(0, 1fr) auto; }
+  [data-tool='text-replace'] .row > .field { max-width: 100%; grid-template-columns: minmax(0, 1fr); }
+[data-tool='text-replace'] .number { padding: 6px 0 0; text-align: left; }
+  [data-tool='text-replace'] .moves { padding: 0; }
+  [data-tool='text-replace'] .pair { grid-row: 2; grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); }
+  [data-tool='text-replace'] .options { grid-column: 1 / -1; }
+}

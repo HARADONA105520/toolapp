@@ -1,0 +1,15 @@
+[data-tool='image-to-pdf'] .plain, [data-tool='image-to-pdf'] .steps { border: 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+[data-tool='image-to-pdf'] .plain:disabled { opacity: .55; }
+/* 見本の紙は、暗い配色でも白いまま見せる */
+[data-tool='image-to-pdf'] .sheets { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 12px; max-height: 420px; overflow-y: auto; padding: 14px; background: var(--sunken); border: 1px solid var(--line); border-radius: var(--radius); }
+[data-tool='image-to-pdf'] .sheets li { display: grid; gap: 4px; justify-items: center; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+[data-tool='image-to-pdf'] .stand { width: 112px; height: 112px; display: grid; place-items: center; }
+[data-tool='image-to-pdf'] .sheet { position: relative; background: #fff; outline: 1px solid var(--line-strong); }
+[data-tool='image-to-pdf'] .sheet canvas { position: absolute; display: block; }
+[data-tool='image-to-pdf'] select { min-height: 42px; }
+/* 狭い画面では、名前が消えないように補足と操作を下の段へ送る */
+@media (max-width: 560px) {
+  [data-tool='image-to-pdf'] .file-list li { flex-wrap: wrap; gap: 0 12px; }
+  [data-tool='image-to-pdf'] .file-name { flex-basis: 100%; }
+  [data-tool='image-to-pdf'] .file-detail { flex: 1; min-width: 0; white-space: normal; font-size: 13px; }
+}

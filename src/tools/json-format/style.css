@@ -1,0 +1,15 @@
+/* BIZ UDゴシックなどでは「\」が「¥」に見えて紛らわしいので、この1文字だけ欧文の書体で出す */
+@font-face { font-family: 'json-format-backslash'; src: local('Consolas'), local('Cascadia Mono'), local('Menlo'), local('DejaVu Sans Mono'); unicode-range: U+5C; }
+[data-tool='json-format'] { --mono: 'Cascadia Mono', Consolas, 'BIZ UDGothic', 'Noto Sans Mono CJK JP', monospace; font-family: 'json-format-backslash', var(--font); }
+[data-tool='json-format'] .problem { display: grid; gap: 6px; justify-items: start; }
+[data-tool='json-format'] .where { font-weight: 700; }
+[data-tool='json-format'] .excerpt { max-width: 100%; padding: 6px 10px; background: var(--surface); color: var(--text); border-radius: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+[data-tool='json-format'] .excerpt mark { background: var(--bad); color: var(--surface); padding: 1px 3px; border-radius: 2px; }
+[data-tool='json-format'] .message.row { align-items: center; justify-content: space-between; }
+[data-tool='json-format'] .tree { max-height: 560px; overflow: auto; padding: 10px 14px; background: var(--sunken); border: 1px solid var(--line); border-radius: var(--radius); }
+[data-tool='json-format'] .tree ul { margin-left: 7px; padding-left: 14px; border-left: 1px solid var(--line); }
+[data-tool='json-format'] .tree summary { cursor: pointer; padding: 2px 0; overflow-wrap: anywhere; }
+[data-tool='json-format'] .tree summary:hover { background: var(--surface); }
+[data-tool='json-format'] .tree .leaf { padding: 2px 0 2px 17px; overflow-wrap: anywhere; white-space: pre-wrap; }
+[data-tool='json-format'] .tree .key { font-weight: 700; }
+[data-tool='json-format'] .tree .about { color: var(--muted); }

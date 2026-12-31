@@ -1,0 +1,25 @@
+[data-tool='csv-summary'] .source,
+[data-tool='csv-summary'] .source-settings,
+[data-tool='csv-summary'] .table-view,
+[data-tool='csv-summary'] .output { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+[data-tool='csv-summary'] .source-name { font-weight: 700; overflow-wrap: anywhere; }
+[data-tool='csv-summary'] .source-settings .check,
+[data-tool='csv-summary'] .row > .check { min-height: 40px; }
+[data-tool='csv-summary'] td { max-width: 24em; overflow: hidden; text-overflow: ellipsis; }
+
+[data-tool='csv-summary'] .controls { display: grid; align-items: end; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px 16px; }
+[data-tool='csv-summary'] .controls select { width: 100%; }
+
+/* 横に送っても、どの行の数か分かるようにする */
+[data-tool='csv-summary'] .table-view tr > :first-child { position: sticky; left: 0; z-index: 1; max-width: min(20em, 40vw); overflow: hidden; text-overflow: ellipsis; background: var(--surface); border-right: 1px solid var(--line); }
+[data-tool='csv-summary'] .table-view thead tr > :first-child { z-index: 2; background: var(--sunken); }
+[data-tool='csv-summary'] .table-view .total td { font-weight: 700; border-top: 2px solid var(--line-strong); }
+
+[data-tool='csv-summary'] .chart-box { display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr); }
+[data-tool='csv-summary'] .chart-box h3 { font-size: 15px; }
+[data-tool='csv-summary'] .chart svg { display: block; }
+[data-tool='csv-summary'] .chart text { font-size: 14px; fill: var(--text); font-variant-numeric: tabular-nums; }
+[data-tool='csv-summary'] .bar-fill { fill: var(--focus); }
+[data-tool='csv-summary'] .bar-hit { fill: transparent; }
+[data-tool='csv-summary'] .bar:hover .bar-hit { fill: var(--sunken); }
+[data-tool='csv-summary'] .bar-zero { stroke: var(--line-strong); stroke-width: 1; }

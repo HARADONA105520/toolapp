@@ -1,0 +1,12 @@
+[data-tool='image-join'] .join-preview { max-height: 70vh; overflow: auto; padding: 12px; background: var(--sunken); border: 1px solid var(--line); border-radius: var(--radius); }
+[data-tool='image-join'] .join-preview canvas { display: block; margin-inline: auto; max-width: 100%; max-height: calc(70vh - 26px); }
+/* とても細長い仕上がりは、縮めると見えなくなるので、枠の中でスクロールして見る */
+[data-tool='image-join'] .join-preview.is-tall canvas { max-height: none; width: min(100%, 260px); }
+[data-tool='image-join'] .join-preview.is-wide canvas { max-width: none; max-height: none; height: 160px; }
+[data-tool='image-join'] input[type='color']:disabled { opacity: .4; cursor: not-allowed; }
+/* 狭い画面では名前が数文字で切れてしまうので、名前だけで1行使う */
+@media (max-width: 560px) {
+  [data-tool='image-join'] .file-list li { flex-wrap: wrap; gap: 0 12px; }
+  [data-tool='image-join'] .file-name { flex-basis: 100%; }
+  [data-tool='image-join'] .file-detail { flex: 1; }
+}
