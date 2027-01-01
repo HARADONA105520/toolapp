@@ -19,14 +19,38 @@ const japaneseStrong = {
 
 const marked = new Marked({ gfm: true, extensions: [japaneseStrong] })
 
+const TOO_DEEP = '引用（>）や箇条書きの入れ子が深すぎて、表示できません。入れ子を浅くしてください。'
+/** ブラウザは 500 段ほどで入れ子を打ち切り、そこから先の形が崩れる */
+const MAX_DEPTH = 400
+
+function isTooDeep(html: string): boolean {
+  const open: string[] = []
+  for (const m of html.matchAll(/<(\/?)(blockquote|ul|ol|li)\b/gi)) {
+    const name = m[2]!.toLowerCase()
+    if (m[1]) {
+      const at = open.lastIndexOf(name)
+      if (at >= 0) open.length = at
+    } else if (name !== 'li' || open.at(-1) !== 'li') {
+      // </li> は省けるので、<li> が続くときは前の項目が終わったと見なす
+      open.push(name)
+      if (open.length > MAX_DEPTH) return true
+    }
+  }
+  return false
+}
+
 /** Markdown を HTML にする。安全な形ではないので、画面に出す前に必ず render.ts の cleanHtml を通す */
 export function toHtml(markdown: string, options: { breaks: boolean }): string {
+  let html: string
   try {
-    return marked.parse(markdown, { async: false, breaks: options.breaks })
+    html = marked.parse(markdown, { async: false, breaks: options.breaks })
   } catch (e) {
-    if (e instanceof RangeError) throw new UserError('引用（>）や箇条書きの入れ子が深すぎて、表示できません。入れ子を浅くしてください。')
+    // 呼び出しが深くなりすぎたときのエラーは、Firefox だけ InternalError という別の種類になる
+    if (e instanceof RangeError || (e as Error)?.name === 'InternalError') throw new UserError(TOO_DEEP)
     throw e
   }
+  if (isTooDeep(html)) throw new UserError(TOO_DEEP)
+  return html
 }
 
 /** 先頭の「---」で囲まれた設定欄（YAML front matter）を分ける。title だけは題名として使う */

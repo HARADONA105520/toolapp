@@ -198,7 +198,8 @@ test('とても縦に長い画像は、枠の中でスクロールして見ら�
 
 test.describe('指での操作', () => {
   test.use({ hasTouch: true, viewport: { width: 375, height: 780 } })
-  test('角を引いても画面は動かず、枠だけが変わる', async ({ page }) => {
+  test('角を引いても画面は動かず、枠だけが変わる', async ({ browserName, page }) => {
+    test.skip(browserName !== 'chromium', '指の操作をまねる機能は Chromium にしかない')
     await open(page, 1000, 800)
     const box = page.locator('.crop-stage')
     await box.scrollIntoViewIfNeeded()

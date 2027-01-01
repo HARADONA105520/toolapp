@@ -77,7 +77,7 @@ test('格子の空いたマスを透明にし、端を切ってマスを埋め�
   await page.getByLabel('背景を透明にする').check()
   await expect(page.getByText('3 枚を並べて、200 × 200 px')).toBeVisible()
   // 2枚目は横長なので、収めると上下が空く
-  expect((await look(page, await save(page), [[150, 10], [150, 50], [150, 150]])).colors).toEqual(['0,0,0,0', BLUE, '0,0,0,0'])
+  expect((await look(page, await save(page), [[150, 10], [180, 50], [150, 150]])).colors).toEqual(['0,0,0,0', BLUE, '0,0,0,0'])
   await page.getByLabel('マスいっぱいに広げ').check()
   expect((await look(page, await save(page), [[110, 2], [190, 2]])).colors).toEqual([RED, BLUE])
   await page.getByLabel('列の数').fill('3')

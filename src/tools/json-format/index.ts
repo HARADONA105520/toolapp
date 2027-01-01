@@ -136,8 +136,17 @@ export default {
             // 入力欄の中では CRLF も1文字になるので、その分だけ手前になる
             const text = source().text
             const at = offset - (text.slice(0, offset).match(/\r\n/g)?.length ?? 0)
+            const { scrollTop: before, scrollLeft: beforeLeft } = input
             input.focus()
             input.setSelectionRange(at, at + String.fromCodePoint(text.codePointAt(offset) ?? 0).length)
+            // Safari は選んだ場所まで動かさないので、行の割合から見当を付けて動かす
+            const lines = input.value.split('\n').length
+            const top = ((input.value.slice(0, at).split('\n').length - 1) / lines) * input.scrollHeight
+            if (input.scrollTop === before && (top < before || top > before + input.clientHeight - 30)) input.scrollTop = top - input.clientHeight / 2
+            const pen = document.createElement('canvas').getContext('2d')!
+            pen.font = getComputedStyle(input).font
+            const left = pen.measureText(input.value.slice(input.value.lastIndexOf('\n', at - 1) + 1, at)).width
+            if (input.scrollLeft === beforeLeft && (left < beforeLeft || left > beforeLeft + input.clientWidth - 30)) input.scrollLeft = left - input.clientWidth / 2
           } }))
         }
       }

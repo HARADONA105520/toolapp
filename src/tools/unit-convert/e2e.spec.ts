@@ -1,7 +1,7 @@
-import { expect, test } from '../../../tests/fixtures'
+import { expect, test, watchCopy } from '../../../tests/fixtures'
 
-test('坪から平方メートルと畳へ。種類を替えても値を覚えている', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+test('坪から平方メートルと畳へ。種類を替えても値を覚えている', async ({ page }) => {
+  const copied = await watchCopy(page)
   await page.goto('/#/unit-convert')
   const value = (id: string) => page.locator(`[data-unit="${id}"] dd`)
   await page.getByLabel('種類').selectOption({ label: '面積' })
@@ -12,14 +12,14 @@ test('坪から平方メートルと畳へ。種類を替えても値を覚え�
   await expect(value('se')).toHaveText('1')
   await value('m2').getByRole('button').click()
   await expect(page.getByText('コピーしました')).toBeVisible()
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('99.173554')
+  await expect.poll(copied).toBe('99.173554')
 
   await page.getByLabel('種類').selectOption({ label: '温度' })
   await expect(value('f')).toHaveText('77')
   await page.getByLabel('値', { exact: true }).fill('-40')
   await expect(value('f')).toHaveText('−40')
   await value('f').getByRole('button').click()
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('-40')
+  await expect.poll(() => copied()).toBe('-40')
   await page.getByLabel('値', { exact: true }).fill('-300')
   await expect(page.getByRole('alert')).toContainText('絶対零度')
   await page.getByLabel('値', { exact: true }).fill('abc')

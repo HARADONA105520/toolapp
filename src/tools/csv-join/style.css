@@ -1,5 +1,6 @@
+/* ここを grid の入れ子にすると、Safari（WebKit）で1操作ごとに1秒ほど止まる */
 [data-tool='csv-join'] .source,
-[data-tool='csv-join'] .source-settings,
+[data-tool='csv-join'] .source-settings { display: flex; flex-direction: column; gap: 12px; }
 [data-tool='csv-join'] .table-view,
 [data-tool='csv-join'] .output,
 [data-tool='csv-join'] .tabs,

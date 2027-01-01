@@ -1,9 +1,8 @@
-import { expect, test } from '../../../tests/fixtures'
+import { expect, test, watchCopy } from '../../../tests/fixtures'
 import { makePng } from '../../../tests/samples'
 
-test.use({ permissions: ['clipboard-read', 'clipboard-write'] })
-
 test('主な色と割合を出し、押した点・矢印キーで動かした点の色を取る', async ({ page }) => {
+  const copied = await watchCopy(page)
   await page.goto('/#/image-palette')
   await page.locator('input[type=file]').setInputFiles({ name: 'flag.png', mimeType: 'image/png', buffer: await makePng(page, 200, 100) })
   const colors = page.locator('.swatches li')
@@ -27,9 +26,9 @@ test('主な色と割合を出し、押した点・矢印キーで動かした�
   await expect(picked).toContainText('#d00000')
 
   await colors.filter({ hasText: '#0000d0' }).getByRole('button', { name: 'rgb(0, 0, 208) をコピー' }).click()
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('rgb(0, 0, 208)')
+  await expect.poll(copied).toBe('rgb(0, 0, 208)')
   await page.getByRole('button', { name: 'HEX をまとめてコピー' }).click()
-  expect((await page.evaluate(() => navigator.clipboard.readText())).split(/\r?\n/).sort()).toEqual(['#0000d0', '#d00000'])
+  await expect.poll(async () => (await copied()).split(/\r?\n/).sort()).toEqual(['#0000d0', '#d00000'])
 })
 
 test('数を変えると色の数が変わり、読めない画像は理由を出す', async ({ page }) => {

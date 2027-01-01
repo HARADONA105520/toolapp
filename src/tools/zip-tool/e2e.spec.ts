@@ -116,7 +116,8 @@ test('Windows の日本語の名前が化けず、1つずつ取り出せる', as
   await expect(page.locator('.path').first()).not.toHaveText('見積/表ソ.txt')
 })
 
-test('フォルダへ全部取り出す。2回目は別のフォルダになり上書きしない', async ({ page }) => {
+test('フォルダへ全部取り出す。2回目は別のフォルダになり上書きしない', async ({ browserName, page }) => {
+  test.skip(browserName === 'webkit', 'WebKit には、保存先の代わりに使う置き場への書き込みがない')
   await usePrivateFolder(page)
   await openMode(page)
   const zip = buildZip([{ name: 'a/表.txt', data: 'あ', as: 'cp932' }, { name: '../b.txt', data: 'い' }, { name: 'empty.txt' }, { name: 'bad.txt', data: 'x', crc: 1 }])
@@ -134,7 +135,8 @@ test('フォルダへ全部取り出す。2回目は別のフォルダになり�
   expect(Object.keys(files).filter((n) => n.includes('bad'))).toEqual([])
 })
 
-test('取り出す途中で空きが無くなったら、理由を画面に残す', async ({ page }) => {
+test('取り出す途中で空きが無くなったら、理由を画面に残す', async ({ browserName, page }) => {
+  test.skip(browserName === 'webkit', 'WebKit には、保存先の代わりに使う置き場への書き込みがない')
   await usePrivateFolder(page)
   await page.addInitScript(() => {
     FileSystemWritableFileStream.prototype.write = () => Promise.reject(new DOMException('full', 'QuotaExceededError'))
@@ -147,6 +149,16 @@ test('取り出す途中で空きが無くなったら、理由を画面に残�
   await expect(run).toBeEnabled()
   await expect(page.getByRole('button', { name: 'やめる' })).toBeHidden()
   expect(await readFolder(page)).toEqual({})
+})
+
+test('画像も、別のタブで開かずに元の名前で保存される', async ({ page }) => {
+  await page.addInitScript(() => Object.assign(window, { showDirectoryPicker: undefined }))
+  await openMode(page)
+  await page.locator('input[type=file]').setInputFiles(zipFile(buildZip([{ name: '写真.webp', data: '1' }, { name: '絵.avif', data: '2' }, { name: '図.png', data: '3' }])))
+  const names: string[] = []
+  page.on('download', (d) => names.push(d.suggestedFilename()))
+  await page.getByRole('button', { name: '全部取り出す', exact: true }).click()
+  await expect.poll(() => names).toEqual(['写真.webp', '絵.avif', '図.png'])
 })
 
 test('フォルダへの保存に対応しないブラウザでは、1つずつダウンロードする', async ({ page }) => {

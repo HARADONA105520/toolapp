@@ -36,21 +36,24 @@ export class RuleError extends UserError {
 /** 結果がこの長さを超えたら止める */
 export const MAX_OUTPUT = 20_000_000
 
+/** Safari の系統は、重い正規表現を1秒ほどで黙って打ち切り「当たりなし」を返す。置き換え漏れに気付けるよう、かかった時間で見分ける */
+const GIVES_UP = /AppleWebKit\/(?!.*Chrom)/.test(globalThis.navigator?.userAgent ?? '')
+
 /** ブラウザの英語のエラーを、直し方の分かる日本語にする */
 export function explainRegexError(message: string): string {
   const table: [RegExp, string][] = [
-    [/unterminated group/i, '「(」が閉じていません。「(」そのものを探すなら \\( と書きます。'],
-    [/unmatched '?\)/i, '「)」が1つ多いようです。「)」そのものを探すなら \\) と書きます。'],
-    [/unterminated character class/i, '「[」が閉じていません。「[」そのものを探すなら \\[ と書きます。'],
-    [/nothing to repeat/i, '「*」「+」「?」の前に、繰り返す文字がありません。その記号そのものを探すなら \\* のように書きます。'],
-    [/lone quantifier|incomplete quantifier/i, '「{」「}」「]」の使い方が違います。その記号そのものを探すなら \\{ のように書きます。'],
+    [/unterminated (group|parenthetical)|missing \)/i, '「(」が閉じていません。「(」そのものを探すなら \\( と書きます。'],
+    [/unmatched ('?\)|parentheses)/i, '「)」が1つ多いようです。「)」そのものを探すなら \\) と書きます。'],
+    [/unterminated character class|missing terminating \]/i, '「[」が閉じていません。「[」そのものを探すなら \\[ と書きます。'],
+    [/nothing to repeat|invalid quantifier/i, '「*」「+」「?」の前に、繰り返す文字がありません。その記号そのものを探すなら \\* のように書きます。'],
+    [/lone quantifier|incomplete (\{\} )?quantifier|raw bracket|unmatched \]/i, '「{」「}」「]」の使い方が違います。その記号そのものを探すなら \\{ のように書きます。'],
     [/numbers out of order/i, '{2,5} の中の数は、小さいほうを先に書いてください。'],
-    [/range out of order|invalid character class/i, '[a-z] の範囲の順番が逆か、書き方が違います。'],
+    [/range out of order|invalid character class|invalid range|class range/i, '[a-z] の範囲の順番が逆か、書き方が違います。'],
     [/\\ at end/i, '終わりの「\\」のあとに文字がありません。「\\」そのものを探すなら \\\\ と書きます。'],
-    [/invalid property name/i, '\\p{…} の中の名前が違います。例: \\p{Script=Han}'],
-    [/named (capture )?reference|capture group name/i, '名前付きのかっこの書き方が違います。例: (?<year>\\d+)'],
-    [/invalid (unicode )?escape|decimal escape|class escape/i, '「\\」のあとの文字が違います。記号ではない文字や「-」の前には付けられません。'],
-    [/invalid group/i, '「(?」のあとの書き方が違います。'],
+    [/invalid (class )?property/i, '\\p{…} の中の名前が違います。例: \\p{Script=Han}'],
+    [/named (capture )?reference|capture group name|group specifier name|named backreference/i, '名前付きのかっこの書き方が違います。例: (?<year>\\d+)'],
+    [/escape|backreference for/i, '「\\」のあとの文字が違います。記号ではない文字や「-」の前には付けられません。'],
+    [/invalid (regexp )?group|unrecognized character after \(\?|flag|modifier/i, '「(?」のあとの書き方が違います。'],
   ]
   return table.find(([re]) => re.test(message))?.[1] ?? '書き方を確かめてください。'
 }
@@ -96,7 +99,7 @@ function replacer(rule: Rule, re: RegExp, index: number): (m: RegExpExecArray) =
   return (m) => parts.map((p) => (typeof p === 'string' ? p : p(m))).join('')
 }
 
-function applyOne(pieces: Piece[], re: RegExp, expand: (m: RegExpExecArray) => string): { pieces: Piece[]; count: number } {
+function applyOne(pieces: Piece[], re: RegExp, expand: (m: RegExpExecArray) => string, index: number): { pieces: Piece[]; count: number } {
   const text = pieces.map((p) => p.after).join('')
   const out: Piece[] = []
   let size = 0
@@ -150,7 +153,16 @@ function applyOne(pieces: Piece[], re: RegExp, expand: (m: RegExpExecArray) => s
     }
   }
 
-  for (const m of text.matchAll(re)) {
+  const matches = text.matchAll(re)
+  for (;;) {
+    const start = performance.now()
+    const { value: m, done } = matches.next()
+    if (done) {
+      if (GIVES_UP && performance.now() - start > 300 + (text.length - pos) / 5000) {
+        throw new RuleError('この正規表現は重すぎて、ブラウザが途中で調べるのをやめたおそれがあります。「(a+)+」のような繰り返しの中の繰り返しを減らすか、文章を短く分けてください。', index)
+      }
+      break
+    }
     count++
     advance(m.index)
     const g: Piece = open ?? { before: '', after: '', hit: true }
@@ -182,9 +194,9 @@ export function applyRules(text: string, rules: readonly Rule[]): Outcome {
     return { re, expand: replacer(r, re, i) }
   })
   let pieces: Piece[] = text ? [{ before: text, after: text, hit: false }] : []
-  const counts = ready.map((r) => {
+  const counts = ready.map((r, i) => {
     if (!r) return 0
-    const done = applyOne(pieces, r.re, r.expand)
+    const done = applyOne(pieces, r.re, r.expand, i)
     pieces = done.pieces
     return done.count
   })

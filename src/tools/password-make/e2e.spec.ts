@@ -1,7 +1,7 @@
-import { expect, test } from '../../../tests/fixtures'
+import { expect, test, watchCopy } from '../../../tests/fixtures'
 
-test('文字の種類と長さを変えて作り、コピーできる', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+test('文字の種類と長さを変えて作り、コピーできる', async ({ page }) => {
+  const copied = await watchCopy(page)
   await page.goto('/#/password-make')
   const made = page.locator('.passwords code')
   await expect(made).toHaveText(/^[!-~]{16}$/)
@@ -19,7 +19,7 @@ test('文字の種類と長さを変えて作り、コピーできる', async ({
   await expect(made).not.toHaveText(before!)
   await page.getByRole('button', { name: 'コピー' }).click()
   await expect(page.getByText('コピーしました。')).toBeVisible()
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await made.textContent())
+  await expect.poll(copied).toBe(await made.textContent())
 })
 
 test('語をつなぐ。まとめて作る', async ({ page }) => {

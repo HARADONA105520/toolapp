@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import {
-  defaultType,
   drawRect,
   fitRatio,
   keyStep,
@@ -148,7 +147,6 @@ describe('向き', () => {
 })
 
 it('保存の形式と名前', () => {
-  expect(['image/jpeg', 'image/webp', 'image/gif', ''].map(defaultType)).toEqual(['image/jpeg', 'image/webp', 'image/png', 'image/png'])
   expect(outputName('旅行.2026.JPG', 'image/jpeg')).toBe('旅行.2026_切り抜き.jpg')
 })
 

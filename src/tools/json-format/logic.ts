@@ -249,46 +249,51 @@ export interface FormatOptions {
   sortKeys: boolean
 }
 
+/** 結果の長さの上限。1つの文字列として持てる長さはブラウザで違い（約5〜20億文字）、スマートフォンではその前に止まる */
+const MAX_LENGTH = 200_000_000
+
 export function stringify(root: JsonNode, options: FormatOptions): string {
   const { indent, sortKeys } = options
   const out: string[] = []
+  let length = 0
+  const add = (...parts: string[]) => {
+    for (const part of parts) {
+      length += part.length
+      out.push(part)
+    }
+    if (length > MAX_LENGTH) throw new UserError(`結果が長くなりすぎて作れません。${indent ? '字下げを浅くするか、「1行にまとめる」を選んでください。' : '中身を小さく分けて試してください。'}`)
+  }
   const colon = indent ? ': ' : ':'
   const write = (node: JsonNode, pad: string): void => {
     if (node.type !== 'object' && node.type !== 'array') {
-      out.push(node.raw)
+      add(node.raw)
       return
     }
     const isObject = node.type === 'object'
     const list = isObject ? node.entries : node.items
     if (list.length === 0) {
-      out.push(isObject ? '{}' : '[]')
+      add(isObject ? '{}' : '[]')
       return
     }
     const inner = indent ? `${pad}${indent}` : ''
     const sep = indent ? `,\n${inner}` : ','
-    out.push(isObject ? '{' : '[', indent ? `\n${inner}` : '')
+    add(isObject ? '{' : '[', indent ? `\n${inner}` : '')
     if (isObject) {
       const entries = sortKeys ? node.entries.toSorted((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)) : node.entries
       entries.forEach((e, n) => {
-        out.push(n ? sep : '', e.rawKey, colon)
+        add(n ? sep : '', e.rawKey, colon)
         write(e.value, inner)
       })
     } else {
       node.items.forEach((item, n) => {
-        if (n) out.push(sep)
+        if (n) add(sep)
         write(item, inner)
       })
     }
-    out.push(indent ? `\n${pad}` : '', isObject ? '}' : ']')
+    add(indent ? `\n${pad}` : '', isObject ? '}' : ']')
   }
   write(root, '')
-  try {
-    return out.join('')
-  } catch (e) {
-    // ブラウザが1つの文字列として持てる長さ（およそ5億文字）を超えた
-    if (e instanceof RangeError) throw new UserError('結果が長くなりすぎて作れません。字下げを浅くするか、「1行にまとめる」を選んでください。')
-    throw e
-  }
+  return out.join('')
 }
 
 const quoteCell = (s: string): string => (/[",\r\n]|^\s|\s$/.test(s) ? `"${s.replaceAll('"', '""')}"` : s)

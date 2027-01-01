@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import type { Page } from '@playwright/test'
-import { expect, test } from '../../../tests/fixtures'
+import { expect, pasteFile, test } from '../../../tests/fixtures'
 
 const csv = (name: string, text: string) => ({ name, mimeType: 'text/csv', buffer: Buffer.from(text) })
 const open = async (page: Page, left: string, right: string) => {
@@ -54,11 +54,7 @@ test('貼り付けたファイルは、空いている方の表にだけ入る',
   await page.goto('/#/csv-join')
   await expect(page.locator('.drop')).toHaveCount(2)
   const paste = (name: string) =>
-    page.evaluate((n) => {
-      const data = new DataTransfer()
-      data.items.add(new File(['k,v\na,1\n'], n, { type: 'text/csv' }))
-      document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
-    }, name)
+    pasteFile(page, name, 'k,v\na,1\n', 'text/csv')
   await paste('一.csv')
   await expect(page.locator('.source-name')).toHaveText(['一.csv（8 B）', ''])
   await expect(page.getByText('もう1つの表を置くと')).toBeVisible()
@@ -70,11 +66,7 @@ test('貼り付けたファイルは、空いている方の表にだけ入る',
 test('CSV でないファイルの貼り付けは断る', async ({ page }) => {
   await page.goto('/#/csv-join')
   await expect(page.locator('.drop')).toHaveCount(2)
-  await page.evaluate(() => {
-    const data = new DataTransfer()
-    data.items.add(new File(['\u0089PNG...'], 'image.png', { type: 'image/png' }))
-    document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
-  })
+  await pasteFile(page, 'image.png', '\u0089PNG...', 'image/png')
   await expect(page.locator('.toast')).toHaveText(['この道具で扱えないファイルを 1 件はずしました。'])
   await expect(page.locator('.source-name').first()).toBeHidden()
 })

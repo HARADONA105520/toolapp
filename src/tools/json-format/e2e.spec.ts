@@ -78,6 +78,18 @@ test('CRLF のファイルでも、誤りの場所へ正しく移る。画面の
   expect(await input.evaluate((t) => t.scrollTop)).toBeGreaterThan(1000)
 })
 
+test('横に長い1行の JSON でも、誤りの場所が見える所まで動く', async ({ page }) => {
+  await open(page)
+  const input = page.getByRole('textbox', { name: 'JSON', exact: true })
+  await input.fill(`[${'1,'.repeat(2000)}x,${'1,'.repeat(2000)}1]`)
+  await page.getByRole('button', { name: '入力欄のその場所へ' }).click()
+  await expect(input).toBeFocused()
+  // 誤りはちょうど真ん中なので、見えている範囲に真ん中が入る
+  const seen = await input.evaluate((t) => [t.scrollLeft / t.scrollWidth, (t.scrollLeft + t.clientWidth) / t.scrollWidth])
+  expect(seen[0]).toBeLessThan(0.5)
+  expect(seen[1]).toBeGreaterThan(0.5)
+})
+
 test('作れないほど長い結果は、理由を出して保存させない', async ({ page }) => {
   await open(page)
   const deep = '['.repeat(900) + '1,'.repeat(700_000) + '1' + ']'.repeat(900)

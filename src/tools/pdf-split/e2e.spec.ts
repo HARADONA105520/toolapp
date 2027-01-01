@@ -117,9 +117,8 @@ test('保存の途中で読めないファイルを入れても、保存は続�
   await page.getByRole('radio', { name: '1ページずつ' }).click()
   const button = page.getByRole('button', { name: 'ZIPで保存' })
   const bad = { name: 'x.pdf', mimeType: 'application/pdf', buffer: Buffer.from('broken') }
-  const [download] = await Promise.all([page.waitForEvent('download'), button.click().then(() => page.locator('input[type=file]').setInputFiles(bad))])
+  const [download] = await Promise.all([page.waitForEvent('download'), button.click().then(() => page.locator('input[type=file]').setInputFiles(bad)).then(() => expect(page.locator('.toast-error')).toBeVisible({ timeout: 20_000 }))])
   expect(Object.keys(await unzip(download))).toHaveLength(200)
-  await expect(page.locator('.toast-error')).toBeVisible()
   await expect(button).toBeEnabled()
 
   let extra = 0

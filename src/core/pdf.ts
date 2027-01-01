@@ -1,7 +1,7 @@
 /** PDF を読むための共通の入口。pdf.js と pdf-lib は重いので、必要になったときに読み込む。 */
 import type { PDFDocumentProxy, PDFWorker } from 'pdfjs-dist'
 import { UserError } from './files'
-import { MAX_PIXELS, MAX_SIDE } from './image'
+import { checkCanvas, MAX_PIXELS, MAX_SIDE } from './image'
 import { startWorker } from './worker'
 
 interface Engine {
@@ -88,6 +88,9 @@ export async function renderPage(doc: PDFDocumentProxy, pageNumber: number, scal
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
+  // 後から同じ canvas を使う pdf.js の指定は無視されるので、同じ指定（透明を使わない）で取る
+  const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: true })
+  if (ctx) checkCanvas(canvas, ctx)
   await page.render({ canvas, viewport, background: '#ffffff' }).promise
   page.cleanup()
   return canvas

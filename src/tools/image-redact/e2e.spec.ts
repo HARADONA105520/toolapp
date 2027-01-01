@@ -290,7 +290,8 @@ test('とても縦に長い画像は、枠の中でスクロールして囲め�
 
 test.describe('指での操作', () => {
   test.use({ hasTouch: true, viewport: { width: 375, height: 780 } })
-  test('指で引いて囲む間、画面は動かない', async ({ page }) => {
+  test('指で引いて囲む間、画面は動かない', async ({ browserName, page }) => {
+    test.skip(browserName !== 'chromium', '指の操作をまねる機能は Chromium にしかない')
     await open(page, await checkerPng(page, 4000, 3000))
     await page.locator('.redact-area').evaluate((n) => n.scrollIntoView({ block: 'center' }))
     const b = (await page.locator('.redact-stage').boundingBox())!

@@ -5,7 +5,7 @@ import { makeCanvas } from '../../core/image'
 import { openPdfForEdit, openPdfForView, renderPage } from '../../core/pdf'
 import type { ToolModule } from '../../core/types'
 import { button, checkbox, columns, debounce, el, field, fileDrop, panel, row, segmented, select, toast } from '../../core/ui'
-import { type NumberFormat, outputName, pageLabels, packText, parseStart, type Position, type Stamp, stampPdf, type TextImage } from './logic'
+import { inkBox, type NumberFormat, outputName, pageLabels, packText, parseStart, type Position, type Stamp, stampPdf, type TextImage } from './logic'
 
 /** 見本の長い辺（px） */
 const PREVIEW = 1100
@@ -21,7 +21,9 @@ async function drawText(text: string, family: string): Promise<TextImage> {
   const { canvas, ctx } = makeCanvas(m.actualBoundingBoxLeft + m.actualBoundingBoxRight + pad * 2, m.actualBoundingBoxAscent + m.actualBoundingBoxDescent + pad * 2)
   ctx.font = probe.font
   ctx.fillText(text, m.actualBoundingBoxLeft + pad, m.actualBoundingBoxAscent + pad)
-  return packText(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height, 0x33)
+  const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height)
+  const box = inkBox(data, canvas.width, canvas.height)
+  return packText(ctx.getImageData(box.x, box.y, box.width, box.height).data, box.width, box.height, 0x33)
 }
 
 /** ラベルの横に今の値が出る、つまみ */

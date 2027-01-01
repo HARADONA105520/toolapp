@@ -157,7 +157,8 @@ test('時間のかかる画像でも画面が固まらず、途中でやめら�
   await expect(content(page)).toHaveText('https://example.com/dense', { timeout: 70_000 })
 })
 
-test('カメラが点くのを待つ間に画面が隠れたら、点いてもすぐ止める', async ({ page, context }) => {
+test('カメラが点くのを待つ間に画面が隠れたら、点いてもすぐ止める', async ({ browserName, page, context }) => {
+  test.skip(browserName !== 'chromium', 'カメラの代わりの映像は Chromium でしか使えない')
   writeVideo(null)
   await context.grantPermissions(['camera'])
   await spyCamera(page)
@@ -181,7 +182,8 @@ test('QRコードのない画像と壊れた画像では理由を出す', async 
   await expect(page.locator('.progress')).toBeHidden()
 })
 
-test('カメラは押したときだけ使い、読めたら止まる', async ({ page, context }) => {
+test('カメラは押したときだけ使い、読めたら止まる', async ({ browserName, page, context }) => {
+  test.skip(browserName !== 'chromium', 'カメラの代わりの映像は Chromium でしか使えない')
   writeVideo('カメラのテスト')
   await context.grantPermissions(['camera'])
   await spyCamera(page)
@@ -194,7 +196,8 @@ test('カメラは押したときだけ使い、読めたら止まる', async ({
   await expect(page.locator('video')).toBeHidden()
 })
 
-test('止めたとき、道具を離れたときにカメラが止まる', async ({ page, context }) => {
+test('止めたとき、道具を離れたときにカメラが止まる', async ({ browserName, page, context }) => {
+  test.skip(browserName !== 'chromium', 'カメラの代わりの映像は Chromium でしか使えない')
   writeVideo(null)
   await context.grantPermissions(['camera'])
   await spyCamera(page)
@@ -238,7 +241,8 @@ test('止めたとき、道具を離れたときにカメラが止まる', async
 
 test('カメラが許可されないときは、代わりの方法を示す', async ({ page }) => {
   await page.addInitScript(() => {
-    navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('', 'NotAllowedError'))
+    // 検査用の WebKit には mediaDevices が無いので、丸ごと差し替える
+    Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: () => Promise.reject(new DOMException('', 'NotAllowedError')) } })
   })
   await page.goto('/#/qr-read')
   await page.getByRole('button', { name: 'カメラで読む' }).click()

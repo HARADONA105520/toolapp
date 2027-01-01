@@ -197,6 +197,23 @@ export function balanceStates(bytes: Uint8Array): Uint8Array | undefined {
 const deflate = async (bytes: Uint8Array<ArrayBuffer>): Promise<Uint8Array> =>
   new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer())
 
+/**
+ * 実際に色の付いた範囲。文字の大きさを測る機能は、左の余白の扱いがブラウザで違い、そのままだと中央からずれる。
+ * 何も描かれていなければ全体を返す
+ */
+export function inkBox(rgba: ArrayLike<number>, width: number, height: number): { x: number; y: number; width: number; height: number } {
+  let [left, top, right, bottom] = [width, height, -1, -1]
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      if (!rgba[(y * width + x) * 4 + 3]) continue
+      if (x < left) left = x
+      if (x > right) right = x
+      if (y < top) top = y
+      bottom = y
+    }
+  return right < 0 ? { x: 0, y: 0, width, height } : { x: left, y: top, width: right - left + 1, height: bottom - top + 1 }
+}
+
 /** canvas の画素（RGBA）から文字の画像を作る。gray は文字の明るさ（0 = 黒） */
 export async function packText(rgba: ArrayLike<number>, width: number, height: number, gray: number): Promise<TextImage> {
   const alpha = new Uint8Array(width * height)

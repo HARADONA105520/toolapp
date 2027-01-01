@@ -39,9 +39,10 @@ test('よく使う型と $1 の参照。改行コードを保って保存する'
   expect(await readFile(await d.path(), 'utf8')).toBe('2027年1月5日\r\n\r\n（電話番号）')
 })
 
-test('重い正規表現は2秒で止まり、その間も画面は動く。直せば続けて使える', async ({ page }) => {
+test('重い正規表現は2秒で止まり、その間も画面は動く。直せば続けて使える', async ({ browserName, page }) => {
   await page.goto('/#/text-replace')
-  await page.getByLabel('もとの文章').fill(`${'a'.repeat(40)}!`)
+  // 終わりの行には当たるので、黙って打ち切られて「当たりなし」になっていないかも分かる
+  await page.getByLabel('もとの文章').fill(`${'a'.repeat(40)}!\na`)
   await page.getByLabel('正規表現', { exact: true }).check()
   await page.getByRole('textbox', { name: '探す' }).fill('(a+)+$')
   await expect(page.locator('[aria-busy=true]')).toBeVisible()
@@ -56,10 +57,11 @@ test('重い正規表現は2秒で止まり、その間も画面は動く。直�
     return worst
   })
   expect(lag).toBeLessThan(500)
-  await expect(page.getByText('2秒たっても終わらない')).toBeVisible()
+  // WebKit は2秒より前に自分から打ち切ることがある
+  await expect(page.getByText(browserName === 'webkit' ? /2秒たっても終わらない|調べるのをやめた/ : '2秒たっても終わらない')).toBeVisible()
   await page.getByRole('textbox', { name: '探す' }).fill('a+')
   await page.getByLabel('置き換え後').fill('b')
-  await expect(page.getByRole('region', { name: '置き換えた文章' }).locator('ins')).toHaveText('b')
+  await expect(page.getByRole('region', { name: '置き換えた文章' }).locator('ins')).toHaveText(['b', 'b'])
   await page.getByRole('textbox', { name: '探す' }).fill('(a')
   await expect(page.getByRole('status').filter({ hasText: '1 番目の規則' })).toContainText('「(」が閉じていません')
   await expect(page.getByRole('textbox', { name: '探す' })).toHaveAttribute('aria-invalid', 'true')

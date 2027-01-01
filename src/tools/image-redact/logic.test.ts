@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { centerRect, coarsen, defaultType, gridFor, isTall, type Mark, moveRect, outputName, paintOrder, previewScale, rectFromPoints, resizeRect, scaleRect } from './logic'
+import { centerRect, coarsen, gridFor, isTall, type Mark, moveRect, outputName, paintOrder, previewScale, rectFromPoints, resizeRect, scaleRect } from './logic'
 
 const size = { w: 400, h: 300 }
 const rect = { x: 100, y: 100, w: 100, h: 50 }
@@ -104,7 +104,6 @@ it('黒塗りはほかの隠し方の前と後の両方で塗る', () => {
 })
 
 it('保存の形式と名前', () => {
-  expect(['image/jpeg', 'image/webp', 'image/bmp', ''].map(defaultType)).toEqual(['image/jpeg', 'image/webp', 'image/png', 'image/png'])
   expect(outputName('画面.png', 'image/png')).toBe('画面_隠した画像.png')
 })
 

@@ -104,7 +104,7 @@ test('300ページでも、見えているところだけを描いて操作で�
   await expect(tile(page, 1).locator('canvas')).toBeVisible()
   expect(await page.locator('.thumb canvas').count()).toBeLessThan(100)
   await tile(page, 300).scrollIntoViewIfNeeded()
-  await expect(tile(page, 300).locator('canvas')).toBeVisible()
+  await expect(tile(page, 300).locator('canvas')).toBeVisible({ timeout: 15_000 }) // 画面を出さない Firefox と WebKit は1枚に 0.1 秒以上かかる
   await tile(page, 300).click()
   const ms = await page.evaluate(() => {
     const start = performance.now()

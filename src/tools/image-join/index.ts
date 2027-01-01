@@ -1,6 +1,6 @@
 import './style.css'
 import { downloadBlob, errorMessage, formatBytes } from '../../core/files'
-import { canvasToBlob, IMAGE_ACCEPT, type ImageMime, makeCanvas, openImage } from '../../core/image'
+import { writable, canvasToBlob, IMAGE_ACCEPT, type ImageMime, makeCanvas, openImage } from '../../core/image'
 import type { ToolModule } from '../../core/types'
 import { button, checkbox, debounce, el, field, fileDrop, fileList, panel, progress, row, segmented, select, toast } from '../../core/ui'
 import { type Direction, layout, type Layout, maxSideOf, type Options, outputName, readNumber, type Size, type Sizing } from './logic'
@@ -235,11 +235,11 @@ export default {
         field(
           '形式',
           select<ImageMime>(
-            [
+            writable([
               { value: 'image/jpeg', label: 'JPEG（写真向き）' },
               { value: 'image/png', label: 'PNG（画面や図向き）' },
               { value: 'image/webp', label: 'WebP' },
-            ],
+            ]),
             type,
             setType,
           ),

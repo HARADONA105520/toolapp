@@ -142,6 +142,4 @@ export function previewScale(size: Size): number {
 /** 矢印キー1回で動く量。大きい写真でも画面上でほぼ同じだけ動く */
 export const keyStep = (size: Size, fine: boolean): number => (fine ? 1 : Math.max(1, Math.round(Math.max(size.w, size.h) / 200)))
 
-/** 開いたファイルと同じ形式で保存する。書き出せない形式は PNG にする */
-export const defaultType = (fileType: string): ImageMime => (fileType === 'image/jpeg' || fileType === 'image/webp' ? fileType : 'image/png')
 export const outputName = (name: string, type: ImageMime): string => `${splitName(name).base}_切り抜き.${EXT[type]}`

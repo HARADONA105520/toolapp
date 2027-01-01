@@ -52,7 +52,11 @@ export function uniqueNames(names: string[]): string[] {
 
 /** ファイルとして保存する */
 export function downloadBlob(blob: Blob, fileName: string): void {
-  const url = URL.createObjectURL(blob)
+  // Firefox は、WebP と AVIF を保存せずに新しいタブで開いてしまう（種類を伏せても、拡張子で見分けて開く）。
+  // 自分では開けない種類だと伝えると、名前はそのままで保存になる。
+  // Android 版は、種類に合わせて拡張子を .zip に変えるおそれがあるので対象にしない
+  const opensInTab = /^(?!.*Android).*Firefox\//.test(navigator.userAgent) && (/^image\/(webp|avif)$/.test(blob.type) || /\.(webp|avif)$/i.test(fileName))
+  const url = URL.createObjectURL(opensInTab ? new Blob([blob], { type: 'application/zip' }) : blob)
   const a = document.createElement('a')
   a.href = url
   a.download = safeFileName(fileName)

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { expect, test } from '../../../tests/fixtures'
+import { expect, pasteFile, test } from '../../../tests/fixtures'
 
 const file = (name: string, text: string) => ({ name, mimeType: 'application/octet-stream', buffer: Buffer.from(text) })
 const sha256 = createHash('sha256').update('abc').digest('hex')
@@ -43,11 +43,7 @@ test('貼り付けた1つのファイルが、両方の欄に入らない', asyn
   await page.goto('/#/file-hash')
   await page.getByRole('radio', { name: '2つのファイルを比べる' }).check()
   const paste = (name: string) =>
-    page.evaluate((n) => {
-      const data = new DataTransfer()
-      data.items.add(new File(['x'], n))
-      document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
-    }, name)
+    pasteFile(page, name, 'x')
   await paste('1.txt')
   await expect(page.locator('.picked')).toHaveText([/1\.txt/, 'まだ選んでいません'])
   await paste('2.txt')

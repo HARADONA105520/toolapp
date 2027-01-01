@@ -1,10 +1,9 @@
 import './style.css'
 import { downloadBlob, formatBytes } from '../../core/files'
-import { canvasToBlob, IMAGE_ACCEPT, type ImageMime, makeCanvas, openImage } from '../../core/image'
+import { defaultType, writable, canvasToBlob, IMAGE_ACCEPT, type ImageMime, makeCanvas, openImage } from '../../core/image'
 import type { ToolModule } from '../../core/types'
 import { button, el, field, fileDrop, panel, row, select, toast } from '../../core/ui'
 import {
-  defaultType,
   drawRect,
   fitRatio,
   type Handle,
@@ -208,11 +207,11 @@ export default {
     }
     let type: ImageMime = 'image/png'
     const typeSelect = select<ImageMime>(
-      [
+      writable([
         { value: 'image/jpeg', label: 'JPEG' },
         { value: 'image/png', label: 'PNG' },
         { value: 'image/webp', label: 'WebP' },
-      ],
+      ]),
       type,
       (v) => (type = v),
     )

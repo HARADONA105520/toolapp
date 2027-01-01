@@ -11,6 +11,32 @@ export const MAX_PIXELS = 268_000_000
 /** WebP という形式そのものの上限 */
 const MAX_WEBP_SIDE = 16383
 
+let webp: boolean | undefined
+/** 保存の形式の選択肢から、このブラウザが書き出せないもの（Safari の WebP）を除く */
+export function writable<T extends { value: ImageMime }>(formats: readonly T[]): T[] {
+  webp ??= document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp')
+  return formats.filter((f) => f.value !== 'image/webp' || webp)
+}
+/** もとのファイルと同じ形式。書き出せなければ PNG */
+export const defaultType = (fileType: string): ImageMime => writable([{ value: 'image/jpeg' }, { value: 'image/webp' }] as const).find((f) => f.value === fileType)?.value ?? 'image/png'
+
+/**
+ * iPhone などは上限がずっと小さく（約1,600万画素）、超えてもエラーを出さずに何も描かれない。
+ * そのまま保存すると真っ白な画像になるので、隅に1点描けるかを確かめる。
+ */
+export function checkCanvas(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D): void {
+  const { width, height } = canvas
+  if (width * height <= 16_000_000) return
+  // 透明を使わない canvas でも見分けられるよう、透明度ではなく色で確かめる（初めは黒）
+  ctx.save()
+  ctx.fillStyle = '#fff'
+  ctx.fillRect(width - 1, height - 1, 1, 1)
+  const drawn = ctx.getImageData(width - 1, height - 1, 1, 1).data[0]
+  ctx.clearRect(width - 1, height - 1, 1, 1)
+  ctx.restore()
+  if (!drawn) throw new UserError(`この端末のブラウザでは大きすぎて扱えません（${width} × ${height}）。小さくするか、パソコンで使ってください。`)
+}
+
 /** 画像を開く。写真の向き（EXIF）は反映済みになる。使い終わったら close() する */
 export async function openImage(blob: Blob): Promise<ImageBitmap> {
   try {
@@ -52,6 +78,7 @@ export function makeCanvas(width: number, height: number): { canvas: HTMLCanvasE
   canvas.height = h
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new UserError('画像を描く準備ができませんでした。ほかのタブを閉じてから試してください。')
+  checkCanvas(canvas, ctx)
   ctx.imageSmoothingQuality = 'high'
   return { canvas, ctx }
 }

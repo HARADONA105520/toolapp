@@ -14,6 +14,11 @@ describe('toHtml', () => {
     expect(html('**必ず。**次に')).toBe('<p><strong>必ず。</strong>次に</p>')
     expect(html('a**（`x`）**b')).toBe('<p>a<strong>（<code>x</code>）</strong>b</p>')
   })
+  it('入れ子が深すぎるときは断る。</li> を省いた長い一覧は、深いと数えない', () => {
+    expect(() => html('>'.repeat(450) + 'a')).toThrow('入れ子が深すぎ')
+    expect(() => html('<ul><li>'.repeat(210) + 'a')).toThrow('入れ子が深すぎ')
+    expect(html(`<UL>${'<LI>a'.repeat(1000)}</UL>\n\n<ul>${'<li>a<ol><li>b</ol>'.repeat(500)}</ul>`)).toContain('<li>b')
+  })
   it('強調ではない ** は変えない', () => {
     expect(html('`**「a」**`')).toBe('<p><code>**「a」**</code></p>')
     expect(html('2 ** 3、4 ** 5')).toBe('<p>2 ** 3、4 ** 5</p>')

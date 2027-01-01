@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyRules, decodeText, limitPieces, type Piece, PRESETS, type Rule, RuleError } from './logic'
+import { applyRules, decodeText, explainRegexError, limitPieces, type Piece, PRESETS, type Rule, RuleError } from './logic'
 
 const re = (find: string, replace = '', ignoreCase = false): Rule => ({ find, replace, regex: true, ignoreCase })
 const plain = (find: string, replace = '', ignoreCase = false): Rule => ({ find, replace, regex: false, ignoreCase })
@@ -47,6 +47,27 @@ describe('正規表現', () => {
     for (const [find, part] of cases) expect(errorOf(re(find)).message, find).toContain(part)
     expect(errorOf(re('(a)', '$2')).message).toContain('$$')
     expect(errorOf(re('a', '$<y>')).message).toContain('$<y>')
+  })
+})
+
+describe('explainRegexError', () => {
+  // 実際に Firefox と WebKit が返した文
+  const cases: [string, string[]][] = [
+    ['「(」が閉じて', ['unterminated parenthetical', 'missing )']],
+    ['「)」が1つ多い', ['unmatched ) in regular expression', 'unmatched parentheses']],
+    ['「[」が閉じて', ['unterminated character class', 'missing terminating ] for character class']],
+    ['繰り返す文字', ['nothing to repeat', 'invalid quantifier in regular expression', 'invalid quantifier']],
+    ['「{」', ['incomplete quantifier in regular expression', 'raw bracket is not allowed in regular expression with unicode flag', 'incomplete {} quantifier for Unicode pattern', 'unmatched ] or } bracket for Unicode pattern']],
+    ['小さいほう', ['numbers out of order in {} quantifier.']],
+    ['範囲の順番', ['invalid range in character class', 'character class escape cannot be used in class range in regular expression', 'range out of order in character class', 'invalid range in character class for Unicode pattern']],
+    ['終わりの', ['\\ at end of pattern']],
+    ['\\p{', ['invalid property name in regular expression', 'invalid class property name in regular expression', 'invalid property expression']],
+    ['名前付き', ['invalid capture group name in regular expression', 'duplicate capture group name in regular expression', 'invalid named capture reference in regular expression', 'invalid group specifier name', 'invalid \\k<> named backreference']],
+    ['「\\」のあと', ['invalid identity escape in regular expression', 'invalid unicode escape in regular expression', 'invalid decimal escape in regular expression', 'invalid escaped character for Unicode pattern', 'invalid backreference for Unicode pattern', 'invalid octal escape for Unicode pattern', 'invalid Unicode \\u escape', 'invalid Unicode code point \\u{} escape', 'invalid \\c escape for Unicode pattern']],
+    ['「(?」', ['invalid regexp group', 'repeated flag in regexp modifier', 'unrecognized character after (?', 'invalid regular expression modifier']],
+  ]
+  it.each(cases)('%s', (part, messages) => {
+    for (const m of messages) expect(explainRegexError(m), m).toContain(part)
   })
 })
 
