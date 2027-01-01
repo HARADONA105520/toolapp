@@ -9,7 +9,7 @@ test('比と合否を出し、届かないときは近い色を当てはめら�
   await expect(cells('ふつうの文字').nth(0)).toContainText('不合格')
   await expect(cells('24px 以上').nth(0)).toContainText('合格')
   await expect(cells('24px 以上').nth(1)).toContainText('不合格')
-  await page.getByRole('button', { name: '文字色を #767676 にする' }).click()
+  await page.getByRole('button', { name: 'この色にする（文字色 #767676）' }).click()
   await expect(page.getByLabel('文字色', { exact: true })).toHaveValue('#767676')
   await expect(page.getByText('いまの色で 4.5 に届いています')).toBeVisible()
   await page.getByRole('radio', { name: 'AAA（7）' }).check()

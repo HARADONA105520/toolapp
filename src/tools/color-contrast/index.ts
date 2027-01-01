@@ -72,7 +72,7 @@ export default {
         el('p', { class: 'hint mono' }, toRgbText(found)),
         row(
           button('この色にする', {
-            label: `${NAME[side]}を ${hex} にする`,
+            label: `この色にする（${NAME[side]} ${hex}）`,
             onClick: () => {
               inputs[side].typed.value = hex
               update()

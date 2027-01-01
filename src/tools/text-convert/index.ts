@@ -36,7 +36,7 @@ export default {
       field(label, select(choices, options[key] as ConvertOptions[K] & string, (v) => ((options[key] = v), update())))
     const check = (label: string, key: 'trim' | 'dedupe') => checkbox(label, options[key], (v) => ((options[key] = v), update()))
     const step = (title: string, hint: string | null, ...controls: HTMLElement[]) =>
-      el('li', { role: 'group', 'aria-label': title }, el('h3', {}, title), el('div', { class: 'controls' }, ...controls), hint && el('p', { class: 'hint' }, hint))
+      el('li', {}, el('h3', {}, title), el('div', { class: 'controls', role: 'group', 'aria-label': title }, ...controls), hint && el('p', { class: 'hint' }, hint))
 
     const renderSteps = () =>
       steps.replaceChildren(

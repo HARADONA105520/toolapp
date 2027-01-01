@@ -74,8 +74,7 @@ export default {
           await downloadAll(items.flatMap((i) => (i.result ? [{ name: outputName(i.file.name, i.result.format), blob: i.result.blob }] : [])), '撮影情報を消した写真.zip')
         } finally {
           saving = false
-          // button() が処理の後にボタンを必ず押せる状態へ戻すので、その後でいまの状態に合わせ直す
-          setTimeout(render)
+          render()
         }
       },
     })

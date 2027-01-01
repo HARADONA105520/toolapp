@@ -306,8 +306,7 @@ export default {
           toast(`${canvas.width} × ${canvas.height} px で保存しました（${formatBytes(blob.size)}）。`)
         } finally {
           saving = false
-          // 部品の button() は終わると必ず押せる状態に戻すので、そのあとで囲みの有無に合わせる
-          setTimeout(() => (save.disabled = saving || marks.length === 0))
+          save.disabled = marks.length === 0
         }
       },
     })
