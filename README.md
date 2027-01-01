@@ -1,6 +1,6 @@
 # 道具箱
 
-PDF・画像・表・文章を扱う29個の道具を集めた Web アプリです。**処理はすべてブラウザの中で行い、ファイルを外へ送りません。** ネットにつながっていなくても動きます。
+PDF・画像・表・文章を扱う29個の道具を集めた Web アプリです。**処理はすべてブラウザの中で行い、ファイルを外へ送りません。** 自分のパソコンで動かしているときは、ネットにつながっていなくても使えます。
 
 ## 道具
 
@@ -24,9 +24,12 @@ npm run build
 npm start
 ```
 
-`npm start` は、このパソコンからしか開けない住所（127.0.0.1）で動きます。`dist/` は置くだけで動く静的なファイルなので、GitHub Pages などでも公開できます。
+`npm start` は、このパソコンからしか開けない住所（127.0.0.1）で動きます。新しい版に入れ替えたときは、`start.cmd` なら次に開くときに自動で作り直します。そのほかの環境では、`npm install` と `npm run build` をもう一度実行してください。
 
-新しい版に入れ替えたときは、`npm install` と `npm run build` をもう一度実行してください（`start.cmd` は、`dist/` があると作り直しません）。
+`dist/` は置くだけで動く静的なファイルなので、GitHub Pages などでも公開できます。その場合は次の2つに気を付けてください。
+
+- 道具は開いたときに初めて読み込むので、ネットが切れると、まだ開いていない道具は使えません。
+- CSP が止めるのは「よそ」への通信です。同じ住所（ドメイン）に置いたほかのページやサーバーへの通信は止めません。
 
 ## 外へ送らない仕組み
 
@@ -50,9 +53,11 @@ QRコードを読む道具で、読み取ったリンクを自分で押して開
 ```
 npm run dev         # 開発サーバー
 npm test            # 計算と変換の検査
+npm run coverage    # 検査が通ったコードの割合
 npm run e2e         # 画面の検査（Microsoft Edge を使う）
+npm run e2e:dist    # 組み立てた dist/ を、配るサーバーごと検査する
 ```
 
-Firefox と WebKit（Safari と同じ系統）でも検査できます。初めに `npx playwright install firefox webkit` で検査用のブラウザを入れ、環境変数 `BROWSER` に `firefox` か `webkit` を入れて `npm run e2e` を動かします。
+Firefox と WebKit（Safari と同じ系統）でも検査できます。初めに `npx playwright install firefox webkit` で検査用のブラウザを入れ、環境変数 `BROWSER` に `firefox` か `webkit` を入れて `npm run e2e` を動かします。`chromium` を入れると Edge のない環境でも動きます。GitHub では、push のたびに Chromium で全部の検査をします（[.github/workflows/check.yml](.github/workflows/check.yml)）。
 
 道具の足し方は [docs/道具の作り方.md](docs/道具の作り方.md) にあります。フォルダを1つ置けば一覧に出ます。
