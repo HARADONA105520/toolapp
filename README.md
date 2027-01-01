@@ -46,7 +46,7 @@ QRコードを読む道具で、読み取ったリンクを自分で押して開
 - PDF をつなげる・分ける・並べ替えると、しおり、文書のタイトルなどの情報、フォームに書き込む機能は引き継がれません。電子署名も無効になります。
 - モザイクやぼかしは、大きな文字だと読み取られるおそれがあります。確実に隠すときは黒塗りを使ってください。
 - 春分の日・秋分の日は計算で求めています。正式な日付は、前の年の2月に官報で決まります。
-- 動作は Windows の Microsoft Edge と、検査用の Firefox・WebKit（Safari と同じ系統）で、自動の検査をしています。iPhone・Android・Mac の実機と、実物のカメラでは確かめていません。
+- 動作は Windows の Microsoft Edge・Google Chrome と、検査用の Firefox・WebKit（Safari と同じ系統）で、自動の検査をしています。iPhone・Android・Mac の実機と、実物のカメラでは確かめていません。
 
 ## 開発
 
@@ -58,6 +58,6 @@ npm run e2e         # 画面の検査（Microsoft Edge を使う）
 npm run e2e:dist    # 組み立てた dist/ を、配るサーバーごと検査する
 ```
 
-Firefox と WebKit（Safari と同じ系統）でも検査できます。初めに `npx playwright install firefox webkit` で検査用のブラウザを入れ、環境変数 `BROWSER` に `firefox` か `webkit` を入れて `npm run e2e` を動かします。`chromium` を入れると Edge のない環境でも動きます。GitHub では、push のたびに Chromium で全部の検査をします（[.github/workflows/check.yml](.github/workflows/check.yml)）。
+Firefox と WebKit（Safari と同じ系統）でも検査できます。初めに `npx playwright install firefox webkit` で検査用のブラウザを入れ、環境変数 `BROWSER` に `firefox` か `webkit` を入れて `npm run e2e` を動かします。`chrome` を入れると Google Chrome で検査します。GitHub では、push のたびに Chrome で全部の検査をします（[.github/workflows/check.yml](.github/workflows/check.yml)）。
 
 道具の足し方は [docs/道具の作り方.md](docs/道具の作り方.md) にあります。フォルダを1つ置けば一覧に出ます。
