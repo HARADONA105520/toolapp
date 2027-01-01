@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { describeChange, fitWithin, outputName } from './logic'
+import { describeChange, fitWithin, isPointless, outputName } from './logic'
 
 describe('image-compress', () => {
   it('縦横比を保って縮め、大きくはしない', () => {
@@ -9,8 +9,16 @@ describe('image-compress', () => {
     expect(fitWithin(10000, 1, 100)).toEqual({ width: 100, height: 1 })
     expect(fitWithin(4000, 3000, 0)).toEqual({ width: 4000, height: 3000 })
   })
-  it('拡張子だけを取り替える', () => {
-    expect(outputName('旅行.2026.PNG', 'image/jpeg')).toBe('旅行.2026.jpg')
+  it('印を付け、拡張子を取り替える', () => {
+    expect(outputName('旅行.2026.PNG', 'image/jpeg')).toBe('旅行.2026_軽量.jpg')
+  })
+  it('形式も縦横も同じで軽くならなかったときだけ、元のファイルを使う', () => {
+    const before = { type: 'image/jpeg', width: 100, height: 50, bytes: 1000 }
+    expect(isPointless(before, { ...before, bytes: 1300 })).toBe(true)
+    expect(isPointless(before, before)).toBe(true)
+    expect(isPointless(before, { ...before, bytes: 999 })).toBe(false)
+    expect(isPointless(before, { ...before, type: 'image/png', bytes: 5000 })).toBe(false)
+    expect(isPointless(before, { ...before, width: 50, height: 25, bytes: 1300 })).toBe(false)
   })
   it('増減を言葉にする', () => {
     expect(describeChange(100, 38)).toBe('62% 減')

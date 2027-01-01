@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { expect, test } from '../../../tests/fixtures'
 import { makePng } from '../../../tests/samples'
 
@@ -6,7 +7,35 @@ test('大きい画像を縮めてJPEGで保存する', async ({ page }) => {
   await page.locator('input[type=file]').setInputFiles({ name: '写真.png', mimeType: 'image/png', buffer: await makePng(page, 2400, 1200) })
   await expect(page.getByText('1920 × 960')).toBeVisible()
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'まとめて保存' }).click()])
-  expect(download.suggestedFilename()).toBe('写真.jpg')
+  expect(download.suggestedFilename()).toBe('写真_軽量.jpg')
+})
+
+test('軽くならない写真は元のファイルのまま保存し、撮影情報が残ることを知らせる', async ({ page }) => {
+  await page.goto('/#/image-compress')
+  const buffer = Buffer.from(await page.evaluate(async () => {
+    const c = Object.assign(document.createElement('canvas'), { width: 300, height: 200 })
+    const ctx = c.getContext('2d')!
+    for (let i = 0; i < 600; i++) {
+      ctx.fillStyle = `hsl(${(i * 47) % 360} 70% 50%)`
+      ctx.fillRect((i * 37) % 300, (i * 53) % 200, 20, 20)
+    }
+    const blob = await new Promise<Blob>((done) => c.toBlob((b) => done(b!), 'image/jpeg', 0.3))
+    return [...new Uint8Array(await blob.arrayBuffer())]
+  }))
+  await page.locator('input[type=file]').setInputFiles({ name: 'photo.jpg', mimeType: 'image/jpeg', buffer })
+  await expect(page.getByText('1 枚は、作り直すとかえって重くなる')).toBeVisible()
+  await expect(page.locator('tbody tr')).toContainText('元のまま')
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'まとめて保存' }).click()])
+  expect(download.suggestedFilename()).toBe('photo.jpg')
+  expect((await readFile(await download.path())).equals(buffer)).toBe(true)
+  await page.getByRole('radio', { name: 'PNG' }).check()
+  await expect(page.getByText('かえって重くなる')).toBeHidden()
+})
+
+test('GIF は最初の1コマだけになると知らせる', async ({ page }) => {
+  await page.goto('/#/image-compress')
+  await page.locator('input[type=file]').setInputFiles({ name: 'a.gif', mimeType: 'image/gif', buffer: Buffer.from('R0lGODlhAQABAIAAAP8AAAAAACwAAAAAAQABAAACAkQBADs=', 'base64') })
+  await expect(page.getByText('最初の1コマだけ')).toBeVisible()
 })
 
 test('大きさの書かれていない SVG も開ける', async ({ page }) => {
@@ -51,5 +80,5 @@ test('形式を変えた直後は、前の設定で作ったものを保存で�
   await page.clock.resume()
   await expect(save).toBeEnabled()
   const [download] = await Promise.all([page.waitForEvent('download'), save.click()])
-  expect(download.suggestedFilename()).toBe('a.webp')
+  expect(download.suggestedFilename()).toBe('a_軽量.webp')
 })

@@ -9,7 +9,18 @@ export function fitWithin(width: number, height: number, max: number): { width: 
   return { width: Math.max(1, Math.round(width * k)), height: Math.max(1, Math.round(height * k)) }
 }
 
-export const outputName = (name: string, type: ImageMime): string => `${splitName(name).base}.${EXT[type]}`
+/** もとの写真と取り違えないよう、印を付ける */
+export const outputName = (name: string, type: ImageMime): string => `${splitName(name).base}_軽量.${EXT[type]}`
+
+export interface Made {
+  type: string
+  width: number
+  height: number
+  bytes: number
+}
+/** 形式も縦横も変わらず、容量だけ減らなかったか。そのときは作ったものを使わず、画質の落ちていない元のファイルを使う */
+export const isPointless = (before: Made, after: Made): boolean =>
+  before.type === after.type && before.width === after.width && before.height === after.height && after.bytes >= before.bytes
 
 /** 「62% 減」「12% 増」「変化なし」 */
 export function describeChange(before: number, after: number): string {

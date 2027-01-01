@@ -3,11 +3,12 @@ import { downloadAll, errorMessage, formatBytes } from '../../core/files'
 import { writable, canvasToBlob, IMAGE_ACCEPT, type ImageMime, makeCanvas, openImage } from '../../core/image'
 import type { ToolModule } from '../../core/types'
 import { button, debounce, el, field, fileDrop, panel, progress, row, segmented, select, stats, toast } from '../../core/ui'
-import { describeChange, fitWithin, outputName } from './logic'
+import { describeChange, fitWithin, isPointless, outputName } from './logic'
 
 interface Item {
   file: File
-  result?: { blob: Blob; width: number; height: number }
+  /** kept は、軽くならないので元のファイルをそのまま使うもの */
+  result?: { blob: Blob; width: number; height: number; kept: boolean }
   error?: string
 }
 
@@ -22,11 +23,12 @@ export default {
 
     const bar = progress()
     const summary = el('div', { role: 'status' })
+    const notes = el('div', { role: 'status' })
     const body = el('tbody')
     const save = button('まとめて保存', {
       kind: 'primary',
       disabled: true,
-      onClick: () => downloadAll(items.flatMap((i) => (i.result ? [{ name: outputName(i.file.name, type), blob: i.result.blob }] : [])), '軽くした画像.zip'),
+      onClick: () => downloadAll(items.flatMap((i) => (i.result ? [{ name: i.result.kept ? i.file.name : outputName(i.file.name, type), blob: i.result.blob }] : [])), '軽くした画像.zip'),
     })
     const qualityText = el('output', {}, `${quality}`)
     const qualityInput = el('input', { type: 'range', min: 30, max: 95, step: 5, value: quality })
@@ -46,6 +48,12 @@ export default {
           { label: '差', value: describeChange(before, after) || '—' },
         ]),
       )
+      const kept = done.filter((i) => i.result!.kept).length
+      const gifs = items.filter((i) => i.file.type === 'image/gif').length
+      notes.replaceChildren(
+        ...(kept ? [el('p', { class: 'message' }, `${kept} 枚は、作り直すとかえって重くなるので、元のファイルをそのまま使います。撮影した日時や場所などの情報も残ります。消すときは`, el('a', { href: '#/image-exif' }, '写真の撮影情報を消す'), 'を使ってください。')] : []),
+        ...(gifs ? [el('p', { class: 'message' }, '動く GIF は、最初の1コマだけの画像になります。')] : []),
+      )
       body.replaceChildren(
         ...items.map((i) =>
           el(
@@ -54,7 +62,7 @@ export default {
             el('td', {}, i.file.name),
             el('td', { class: 'num' }, formatBytes(i.file.size)),
             el('td', { class: 'num' }, i.result ? formatBytes(i.result.blob.size) : (i.error ?? '処理中…')),
-            el('td', { class: 'num' }, i.result ? describeChange(i.file.size, i.result.blob.size) : ''),
+            el('td', { class: 'num' }, i.result ? (i.result.kept ? '元のまま' : describeChange(i.file.size, i.result.blob.size)) : ''),
             el('td', { class: 'num' }, i.result ? `${i.result.width} × ${i.result.height}` : ''),
           ),
         ),
@@ -85,7 +93,8 @@ export default {
             ctx.drawImage(image, 0, 0, size.width, size.height)
             const blob = await canvasToBlob(canvas, type, quality / 100)
             if (mine !== run) return
-            item.result = { blob, ...size }
+            const kept = isPointless({ type: item.file.type, width: image.width, height: image.height, bytes: item.file.size }, { type, ...size, bytes: blob.size })
+            item.result = { blob: kept ? item.file : blob, ...size, kept }
           } finally {
             image.close()
           }
@@ -115,6 +124,7 @@ export default {
     const result = panel(
       '結果',
       summary,
+      notes,
       bar.root,
       el(
         'div',
