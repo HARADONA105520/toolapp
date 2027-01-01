@@ -27,5 +27,5 @@ export default defineConfig({
     include: ['pdf-lib', 'pdfjs-dist', 'jszip', 'qrcode', 'jsqr', 'papaparse', 'diff', 'encoding-japanese', 'marked', 'dompurify'],
   },
   build: { target: 'es2023', chunkSizeWarningLimit: 1500 },
-  test: { include: ['src/**/*.test.ts'], environment: 'node' },
+  test: { include: ['src/**/*.test.ts'], environment: 'node', coverage: { include: ['src/**/*.ts'], exclude: ['**/*.spec.ts', '**/*.test.ts'], reporter: ['text', 'html'], reportsDirectory: '.cache/coverage', thresholds: { 'src/tools/*/logic.ts': { lines: 85 } } } },
 })

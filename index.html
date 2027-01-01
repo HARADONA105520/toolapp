@@ -4,7 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <!-- 外への通信をブラウザ側で禁止する。connect-src 'self' により、道具のコードが間違っていても通信では外へ送れない。
-         Worker にも効かせるため、Worker は必ず src/core/worker.ts から作る -->
+         Worker にも効かせるため、Worker は必ず src/core/worker.ts から作る。
+         'wasm-unsafe-eval' は pdf.js が PDF の中の画像（JPEG 2000 など）を復号するのに要る。
+         style-src の 'unsafe-inline' は、Markdown の仕上がりを見せる枠と、要素の style 属性に要る。スクリプトの 'unsafe-inline' は許さない -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self' data: blob:; connect-src 'self' blob: data:; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'" />
     <meta name="referrer" content="no-referrer" />
     <meta name="color-scheme" content="light dark" />

@@ -9,7 +9,9 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "coverage": "vitest run --coverage",
     "e2e": "playwright test",
+    "e2e:dist": "npm run build && playwright test -c playwright.dist.config.ts",
     "start": "node serve.mjs"
   },
   "dependencies": {
@@ -25,11 +27,13 @@
     "qrcode": "^1.5.4"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
     "@types/encoding-japanese": "^2.2.1",
     "@types/node": "^26.6.12",
     "@types/papaparse": "^5.5.3",
     "@types/qrcode": "^1.5.6",
+    "@vitest/coverage-v8": "^5.1.2",
     "typescript": "^6.0.3",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"

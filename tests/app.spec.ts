@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { test as plain } from '@playwright/test'
 import { expect, test } from './fixtures'
 
@@ -40,6 +41,27 @@ test('どの道具も開けて、狭い画面で横にはみ出さない', async
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), id).toBeLessThanOrEqual(0)
   }
 })
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`読み上げやキーボードで使うときの決まりを守っている（${colorScheme}）`, async ({ browserName, page }) => {
+    test.skip(browserName !== 'chromium', '中身は同じなので、1つのブラウザで調べれば足りる')
+    test.setTimeout(120_000)
+    await page.emulateMedia({ colorScheme })
+    await page.goto('/')
+    const ids = await page.locator('.home-grid a').evaluateAll((as) => as.map((a) => a.getAttribute('href')!))
+    const found: string[] = []
+    for (const id of ['#/', ...ids]) {
+      await page.goto(`/${id}`)
+      if (id !== '#/') await expect(page.locator('.tool-body')).not.toContainText('準備しています')
+      const { violations } = await new AxeBuilder({ page })
+        // 読みにくい組み合わせも見せるための見本なので、色の差は問わない
+        .exclude("[data-tool='color-contrast'] .preview")
+        .analyze()
+      found.push(...violations.flatMap((v) => v.nodes.map((n) => `${id} ${v.id}: ${n.target.join(' ')}`)))
+    }
+    expect(found).toEqual([])
+  })
+}
 
 /** Worker の中から外へ送ろうとしたとき、CSP が止めたか */
 const leak = (worker: import('@playwright/test').Worker) =>
