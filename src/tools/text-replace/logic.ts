@@ -36,7 +36,8 @@ export class RuleError extends UserError {
 /** 結果がこの長さを超えたら止める */
 export const MAX_OUTPUT = 20_000_000
 
-/** Safari の系統は、重い正規表現を1秒ほどで黙って打ち切り「当たりなし」を返す。置き換え漏れに気付けるよう、かかった時間で見分ける */
+/** Safari の系統は、重い正規表現をパソコンで1秒ほどで黙って打ち切り「当たりなし」を返す。置き換え漏れに気付けるよう、かかった時間で見分ける。
+ * 速い端末では打ち切りも早いので、短めの時間で疑う（ふつうの正規表現は100万字でも0.1秒かからない） */
 const GIVES_UP = /AppleWebKit\/(?!.*Chrom)/.test(globalThis.navigator?.userAgent ?? '')
 
 /** ブラウザの英語のエラーを、直し方の分かる日本語にする */
@@ -158,7 +159,7 @@ function applyOne(pieces: Piece[], re: RegExp, expand: (m: RegExpExecArray) => s
     const start = performance.now()
     const { value: m, done } = matches.next()
     if (done) {
-      if (GIVES_UP && performance.now() - start > 300 + (text.length - pos) / 5000) {
+      if (GIVES_UP && performance.now() - start > 150 + (text.length - pos) / 5000) {
         throw new RuleError('この正規表現は重すぎて、ブラウザが途中で調べるのをやめたおそれがあります。「(a+)+」のような繰り返しの中の繰り返しを減らすか、文章を短く分けてください。', index)
       }
       break

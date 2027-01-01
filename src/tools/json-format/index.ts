@@ -144,8 +144,10 @@ export default {
             const top = ((input.value.slice(0, at).split('\n').length - 1) / lines) * input.scrollHeight
             if (input.scrollTop === before && (top < before || top > before + input.clientHeight - 30)) input.scrollTop = top - input.clientHeight / 2
             const pen = document.createElement('canvas').getContext('2d')!
-            pen.font = getComputedStyle(input).font
-            const left = pen.measureText(input.value.slice(input.value.lastIndexOf('\n', at - 1) + 1, at)).width
+            const style = getComputedStyle(input)
+            pen.font = style.font
+            const lineStart = input.value.slice(input.value.lastIndexOf('\n', at - 1) + 1, at)
+            const left = pen.measureText(lineStart.replaceAll('\t', ' '.repeat(Number(style.tabSize) || 8))).width
             if (input.scrollLeft === beforeLeft && (left < beforeLeft || left > beforeLeft + input.clientWidth - 30)) input.scrollLeft = left - input.clientWidth / 2
           } }))
         }

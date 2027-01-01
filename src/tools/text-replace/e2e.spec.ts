@@ -58,7 +58,7 @@ test('重い正規表現は2秒で止まり、その間も画面は動く。直�
   })
   expect(lag).toBeLessThan(500)
   // WebKit は2秒より前に自分から打ち切ることがある
-  await expect(page.getByText(browserName === 'webkit' ? /2秒たっても終わらない|調べるのをやめた/ : '2秒たっても終わらない')).toBeVisible()
+  await expect(page.getByText(browserName === 'webkit' ? /2秒たっても終わらない|調べるのをやめた/ : '2秒たっても終わらない').first()).toBeVisible()
   await page.getByRole('textbox', { name: '探す' }).fill('a+')
   await page.getByLabel('置き換え後').fill('b')
   await expect(page.getByRole('region', { name: '置き換えた文章' }).locator('ins')).toHaveText(['b', 'b'])
